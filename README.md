@@ -6,6 +6,10 @@
 
 期末总复习（基于教材目录与复习课件）：<https://theralux.github.io/final-review.html>
 
+非 DQL 语句专项（DDL/DML/TCL/DCL/存储程序）：<https://theralux.github.io/non-dql.html>
+
+PDF 版：<https://theralux.github.io/mysql-non-dql-review.pdf>
+
 共 22 章、135 道配套练习、28 道综合测验题，所有示例共用一套电商示例库 `shop_db`。
 
 ## 打开方式
