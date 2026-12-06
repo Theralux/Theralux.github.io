@@ -207,9 +207,21 @@ html[data-theme="dark"] .content code { color:var(--teal); }
 .quiz-progress b { color:var(--ink); font-family:var(--mono); }
 .quiz-score { color:var(--teal); font-family:var(--serif); font-size:18px; font-weight:600; }
 .quiz-list { display:flex; flex-direction:column; gap:12px; }
-.quiz-q { padding:16px 18px; border:1px solid var(--line); border-radius:11px; background:var(--surface); }
+.quiz-q { padding:16px 18px; border:1px solid var(--line); border-radius:11px; background:var(--surface); transition:border-color .15s, background .15s; scroll-margin-top:82px; }
+.quiz-q.is-correct-card { border-color:#4e9c87; box-shadow:inset 3px 0 0 #4e9c87; }
+.quiz-q.is-wrong-card { border-color:#c2534a; background:#fff9f7; box-shadow:inset 3px 0 0 #c2534a; }
+.quiz-q.is-unanswered-card { border-color:#c99a4a; background:#fffbf2; box-shadow:inset 3px 0 0 #c99a4a; }
+html[data-theme="dark"] .quiz-q.is-wrong-card { background:#241613; }
+html[data-theme="dark"] .quiz-q.is-unanswered-card { background:#241f12; }
 .quiz-q-head { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
 .quiz-no { color:var(--amber); font-family:var(--mono); font-size:10px; font-weight:600; }
+.quiz-status { margin-left:auto; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; letter-spacing:.02em; }
+.quiz-status.ok { color:#0a5c4f; background:#d9eee8; }
+.quiz-status.bad { color:#9e2f27; background:#f7dfdb; }
+.quiz-status.miss { color:#8a641f; background:#f4e7c9; }
+html[data-theme="dark"] .quiz-status.ok { color:#8fe6d2; background:#153d35; }
+html[data-theme="dark"] .quiz-status.bad { color:#ffb4aa; background:#421f1a; }
+html[data-theme="dark"] .quiz-status.miss { color:#f3c879; background:#3b3018; }
 .quiz-q-text { margin-bottom:10px; color:var(--ink); font-size:13.5px; line-height:1.8; }
 .quiz-q-text code { font-size:10.5px; }
 .quiz-options { display:flex; flex-direction:column; gap:5px; }
@@ -220,16 +232,47 @@ html[data-theme="dark"] .content code { color:var(--teal); }
 .quiz-option:has(input:checked) { border-color:var(--teal); background:var(--wash); }
 .quiz-option:has(input:checked) .quiz-letter { background:var(--teal); border-color:var(--teal); color:var(--surface); }
 html[data-theme="dark"] .quiz-option:has(input:checked) .quiz-letter { color:#07110f; }
-.quiz-option.is-correct { border-color:var(--teal); background:var(--tealsoft); }
-.quiz-option.is-correct .quiz-letter { background:var(--teal); border-color:var(--teal); color:var(--surface); }
-.quiz-option.is-wrong { border-color:#b34a42; background:#f6e2df; }
-html[data-theme="dark"] .quiz-option.is-wrong { background:#351d1a; }
-.quiz-option.is-wrong .quiz-letter { background:#b34a42; border-color:#b34a42; color:#fff; }
-.quiz-explain { margin-top:9px; padding:9px 11px; border-left:2px solid var(--teal); border-radius:0 5px 5px 0; background:var(--wash); color:var(--ink2); font-size:11.5px; line-height:1.75; }
+.quiz-option.is-correct { border-color:#2f8a72; background:#e3f2ec; }
+.quiz-option.is-correct .quiz-letter { background:#2f8a72; border-color:#2f8a72; color:#fff; }
+.quiz-option.is-wrong { border-color:#c2534a; background:#f8e3df; }
+.quiz-option.is-wrong:has(input:checked) { border-color:#c2534a; background:#f8e3df; box-shadow:inset 3px 0 0 #c2534a; }
+.quiz-option.is-correct:has(input:checked) { border-color:#2f8a72; background:#e3f2ec; }
+html[data-theme="dark"] .quiz-option.is-wrong { background:#3a1d18; }
+.quiz-option.is-wrong .quiz-letter { background:#c2534a; border-color:#c2534a; color:#fff; }
+.opt-meta { margin-left:auto; flex:0 0 auto; color:var(--muted); font-size:9px; font-weight:600; white-space:nowrap; }
+.quiz-option.is-correct .opt-meta { color:#1f6f5b; }
+.quiz-option.is-wrong .opt-meta { color:#a53931; }
+html[data-theme="dark"] .quiz-option.is-correct .opt-meta { color:#8fe6d2; }
+html[data-theme="dark"] .quiz-option.is-wrong .opt-meta { color:#ffb4aa; }
+.quiz-explain { margin-top:9px; padding:10px 12px; border-left:3px solid var(--teal); border-radius:0 5px 5px 0; background:var(--wash); color:var(--ink2); font-size:11.5px; line-height:1.75; }
+.quiz-q.is-wrong-card .quiz-explain { border-left-color:#c2534a; background:#fdf0ed; }
+.quiz-q.is-unanswered-card .quiz-explain { border-left-color:#c99a4a; background:#fdf8ec; }
+html[data-theme="dark"] .quiz-q.is-wrong-card .quiz-explain { background:#2b1916; }
+html[data-theme="dark"] .quiz-q.is-unanswered-card .quiz-explain { background:#292313; }
 .quiz-explain strong { color:var(--teal); }
+.answer-line { display:flex; flex-wrap:wrap; gap:6px 14px; margin-bottom:5px; color:var(--ink); font-size:11px; font-weight:700; }
+.answer-line .good { color:#1f6f5b; }
+.answer-line .bad { color:#a53931; }
+.answer-line .miss { color:#8a641f; }
 .quiz-actions { display:flex; align-items:center; gap:8px; margin-top:18px; }
-.quiz-result { margin-top:14px; padding:14px 16px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--ink2); font-size:12px; }
-.quiz-result b { color:var(--teal); font-size:18px; font-family:var(--serif); }
+.quiz-result { margin:0 0 14px; padding:16px 18px; border:1px solid var(--line); border-left:4px solid var(--teal); border-radius:9px; background:var(--surface); color:var(--ink2); font-size:12px; scroll-margin-top:82px; }
+.quiz-result.is-fail { border-left-color:#c2534a; }
+.quiz-result b { color:var(--teal); font-size:24px; font-family:var(--serif); line-height:1.1; }
+.quiz-result.is-fail b { color:#a53931; }
+.result-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 14px; margin-bottom:7px; }
+.result-head .pct { color:var(--ink2); font-family:var(--mono); font-size:11px; }
+.result-head .verdict { padding:2px 8px; border-radius:20px; font-size:9px; font-weight:700; }
+.result-head .verdict.pass { color:#0a5c4f; background:#d9eee8; }
+.result-head .verdict.fail { color:#9e2f27; background:#f7dfdb; }
+.result-stats { display:flex; flex-wrap:wrap; gap:7px 16px; margin:8px 0; font-size:11.5px; font-weight:600; }
+.result-stats .ok { color:#1f6f5b; }
+.result-stats .bad { color:#a53931; }
+.result-stats .miss { color:#8a641f; }
+.result-msg { margin:7px 0 0; color:var(--ink2); font-size:11.5px; }
+.result-wrong { margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); color:var(--ink2); font-size:11px; }
+.result-wrong a { display:inline-block; margin:2px 5px 2px 0; padding:2px 7px; border:1px solid #e0b4ae; border-radius:4px; color:#a53931; font-family:var(--mono); font-size:10px; }
+.result-wrong a:hover { background:#f8e3df; }
+.quiz-list.wrong-only .quiz-q:not(.is-wrong-card):not(.is-unanswered-card) { display:none; }
 
 .sql-block { margin-top:38px; }
 .sql-block h3 { margin-top:0; }
@@ -1678,15 +1721,16 @@ SELECT @count;
     </article>
     <section class="quiz-wrap" id="quiz">
       <div class="quiz-head"><h2>自测题</h2><span>26 OBJECTIVE · 6 SQL</span></div>
-      <p class="quiz-intro">先独立作答，再交卷看解析。客观题自动判分；SQL 题展开参考答案，按点自评。</p>
+      <p class="quiz-intro">先独立作答，再交卷看解析。客观题自动判分：答对、答错、未答会分色标注；答错会显示你的选择和正确答案。SQL 题展开参考答案，按点自评。</p>
       <div class="quiz-toolbar">
         <div class="quiz-progress">已答 <b id="answered">0</b> / 26 · 最佳 <b id="best">—</b></div>
         <div class="quiz-score" id="score-display">—</div>
         <button class="btn btn-primary" id="submit-btn" type="button">交卷判分</button>
         <button class="btn btn-secondary" id="reset-btn" type="button">重做</button>
+        <button class="btn btn-secondary" id="wrong-only" type="button" hidden>只看错题</button>
       </div>
+      <div class="quiz-result" id="quiz-result" role="status" aria-live="polite" hidden></div>
       <div class="quiz-list" id="quiz-list"></div>
-      <div class="quiz-result" id="quiz-result" hidden></div>
       <div class="sql-block">
         <h3>SQL 实战 · 医院病房管理系统</h3>
         <div id="sql-list"></div>
@@ -1710,19 +1754,21 @@ function esc(s) {
 }
 function renderQuiz() {
   const list = document.getElementById('quiz-list');
+  list.classList.remove('wrong-only');
   list.innerHTML = QUIZ.map((q, i) => `
-    <article class="quiz-q" data-q="${i}">
-      <div class="quiz-q-head"><span class="quiz-no">Q${String(i + 1).padStart(2, '0')}</span></div>
+    <article class="quiz-q" data-q="${i}" id="q-${i + 1}">
+      <div class="quiz-q-head"><span class="quiz-no">Q${String(i + 1).padStart(2, '0')}</span><span class="quiz-status" hidden></span></div>
       <div class="quiz-q-text">${esc(q.q).replace(/`([^`]+)`/g, '<code>$1</code>')}</div>
       <div class="quiz-options">
         ${q.options.map((opt, oi) => `
           <label class="quiz-option">
             <input type="radio" name="q${i}" value="${oi}" data-q="${i}">
             <span class="quiz-letter">${String.fromCharCode(65 + oi)}</span>
-            <span>${esc(opt)}</span>
+            <span class="opt-text">${esc(opt)}</span>
+            <span class="opt-meta"></span>
           </label>`).join('')}
       </div>
-      <div class="quiz-explain" hidden><strong>解析：</strong>${esc(q.explain)}</div>
+      <div class="quiz-explain" hidden><div class="answer-line" hidden></div><strong>解析：</strong>${esc(q.explain)}</div>
     </article>`).join('');
   document.getElementById('sql-list').innerHTML = SQL_TASKS.map((t, i) => `
     <article class="sql-task">
@@ -1732,6 +1778,8 @@ function renderQuiz() {
     </article>`).join('');
   const best = localStorage.getItem(BEST_KEY);
   document.getElementById('best').textContent = best ? best + ' / 26' : '—';
+  document.getElementById('wrong-only').hidden = true;
+  document.getElementById('wrong-only').textContent = '只看错题';
 }
 function answeredCount() {
   return QUIZ.reduce((n, _, i) => n + (document.querySelector(`input[name="q${i}"]:checked`) ? 1 : 0), 0);
@@ -1739,42 +1787,103 @@ function answeredCount() {
 function updateAnswered() {
   document.getElementById('answered').textContent = answeredCount();
 }
+let wrongOnly = false;
 function submitQuiz() {
   if (submitted) return;
   submitted = true;
   let score = 0;
+  const wrong = [];
+  const unanswered = [];
   QUIZ.forEach((q, i) => {
     const card = document.querySelector(`.quiz-q[data-q="${i}"]`);
     const options = card.querySelectorAll('.quiz-option');
     const chosen = document.querySelector(`input[name="q${i}"]:checked`);
     const chosenIndex = chosen ? Number(chosen.value) : -1;
+    const correctLetter = String.fromCharCode(65 + q.answer);
+    const chosenLetter = chosenIndex >= 0 ? String.fromCharCode(65 + chosenIndex) : '未作答';
+    const status = card.querySelector('.quiz-status');
+    const answerLine = card.querySelector('.answer-line');
+    let outcome;
+    if (chosenIndex === q.answer) {
+      score++;
+      outcome = 'correct';
+      card.classList.add('is-correct-card');
+      status.textContent = '✓ 答对';
+      status.className = 'quiz-status ok';
+    } else if (chosenIndex === -1) {
+      unanswered.push(i + 1);
+      outcome = 'unanswered';
+      card.classList.add('is-unanswered-card');
+      status.textContent = '— 未答';
+      status.className = 'quiz-status miss';
+    } else {
+      wrong.push(i + 1);
+      outcome = 'wrong';
+      card.classList.add('is-wrong-card');
+      status.textContent = '✗ 答错';
+      status.className = 'quiz-status bad';
+    }
+    status.hidden = false;
     options.forEach((el, oi) => {
       el.querySelector('input').disabled = true;
-      if (oi === q.answer) el.classList.add('is-correct');
-      if (oi === chosenIndex && chosenIndex !== q.answer) el.classList.add('is-wrong');
+      const meta = el.querySelector('.opt-meta');
+      if (oi === q.answer) {
+        el.classList.add('is-correct');
+        meta.textContent = outcome === 'correct' ? '你的选择' : '正确答案';
+      }
+      if (oi === chosenIndex && outcome === 'wrong') {
+        el.classList.add('is-wrong');
+        meta.textContent = '你的选择';
+      }
     });
-    if (chosenIndex === q.answer) score++;
+    answerLine.hidden = false;
+    answerLine.innerHTML = outcome === 'correct'
+      ? `<span class="good">✓ 正确答案：${correctLetter}</span><span class="good">你的选择：${chosenLetter}</span>`
+      : outcome === 'wrong'
+        ? `<span class="good">正确答案：${correctLetter}</span><span class="bad">你的选择：${chosenLetter}</span>`
+        : `<span class="good">正确答案：${correctLetter}</span><span class="miss">你的选择：未作答</span>`;
     card.querySelector('.quiz-explain').hidden = false;
   });
-  const pct = Math.round(score / QUIZ.length * 100);
+  const total = QUIZ.length;
+  const correct = total - wrong.length - unanswered.length;
+  const pct = Math.round(score / total * 100);
   const old = Number(localStorage.getItem(BEST_KEY) || 0);
   if (score > old) localStorage.setItem(BEST_KEY, String(score));
   const best = Math.max(old, score);
   document.getElementById('best').textContent = best + ' / 26';
   document.getElementById('score-display').textContent = score + ' / 26';
+  const missed = [...wrong, ...unanswered].sort((a, b) => a - b);
   const result = document.getElementById('quiz-result');
   result.hidden = false;
-  result.innerHTML = `<b>${score} / ${QUIZ.length}</b> · ${pct} 分<br>${pct >= 80 ? '掌握得不错，继续检查 SQL 实战。' : pct >= 60 ? '基础过关，建议回看错题对应章节。' : '先回到 CH3–CH7 补基础，再重做一次。'} 最佳成绩：${best} / 26。`;
-  result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  result.className = 'quiz-result' + (pct < 60 ? ' is-fail' : '');
+  const verdict = pct >= 80 ? '掌握较好' : pct >= 60 ? '需要复习' : '基础薄弱';
+  result.innerHTML = `
+    <div class="result-head"><b>${score} / ${total}</b><span class="pct">${pct} 分</span><span class="verdict ${pct >= 60 ? 'pass' : 'fail'}">${verdict}</span></div>
+    <div class="result-stats"><span class="ok">✓ 答对 ${correct}</span><span class="bad">✗ 答错 ${wrong.length}</span><span class="miss">— 未答 ${unanswered.length}</span></div>
+    <p class="result-msg">${pct >= 80 ? '基础不错，继续检查 SQL 实战。' : pct >= 60 ? '基础过关，建议重点回看下面标红的题。' : '先回到 CH3–CH7 补基础，再重做一次。'} 最佳成绩：${best} / 26。</p>
+    ${missed.length ? `<div class="result-wrong">错题 / 未答（点击跳转）：${missed.map(n => `<a href="#q-${n}" data-q-link="${n}">第 ${n} 题</a>`).join('')}</div>` : '<div class="result-wrong">全部答对，没有错题。</div>'}`;
+  const wrongBtn = document.getElementById('wrong-only');
+  wrongBtn.hidden = missed.length === 0;
+  wrongBtn.textContent = '只看错题';
+  wrongOnly = false;
+  try { result.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+  catch { result.scrollIntoView({ block: 'start' }); }
 }
 function resetQuiz() {
   submitted = false;
+  wrongOnly = false;
   renderQuiz();
   document.getElementById('score-display').textContent = '—';
   document.getElementById('quiz-result').hidden = true;
+  document.getElementById('quiz-result').className = 'quiz-result';
   document.getElementById('answered').textContent = '0';
   document.getElementById('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+document.getElementById('wrong-only').addEventListener('click', () => {
+  wrongOnly = !wrongOnly;
+  document.getElementById('quiz-list').classList.toggle('wrong-only', wrongOnly);
+  document.getElementById('wrong-only').textContent = wrongOnly ? '显示全部' : '只看错题';
+});
 document.addEventListener('change', e => {
   if (e.target.matches('input[type="radio"][data-q]')) updateAnswered();
 });
