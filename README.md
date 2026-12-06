@@ -2,9 +2,9 @@
 
 一份可直接离线打开的 MySQL 8.0 语法复习网站：**教程 + 习题 + 综合测验 + 语法索引 + 速查表**。
 
-在线访问：<https://theralux.github.io/mysql_revise.github.io/>
+在线访问：<https://theralux.github.io/>
 
-期末总复习（基于教材目录与复习课件）：<https://theralux.github.io/mysql_revise.github.io/final-review.html>
+期末总复习（基于教材目录与复习课件）：<https://theralux.github.io/final-review.html>
 
 共 22 章、135 道配套练习、28 道综合测验题，所有示例共用一套电商示例库 `shop_db`。
 
