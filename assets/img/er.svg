@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 660" role="img" aria-labelledby="title desc">
+  <title id="title">shop_db 实体关系图</title>
+  <desc id="desc">十张表：users、orders、order_items、products、categories、payments、reviews、employees、departments 与 daily_stats 的关系。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8f4e9; }
+      .box { fill: #fffdf7; stroke: #b9b2a2; stroke-width: 1.2; }
+      .head { fill: #14312c; }
+      .head-alt { fill: #b9652b; }
+      .t { fill: #172621; font-family: "Cascadia Code", Consolas, monospace; font-size: 10.5px; }
+      .h { fill: #f4efe2; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .3px; }
+      .f { fill: #4a5a54; font-family: "Cascadia Code", Consolas, monospace; font-size: 9.5px; }
+      .k { fill: #0b6b61; font-family: "Cascadia Code", Consolas, monospace; font-size: 9.5px; font-weight: 700; }
+      .rel { stroke: #73877e; stroke-width: 1.4; fill: none; }
+      .rel-dash { stroke: #b3a58f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .lbl { fill: #6e7c76; font-family: "Cascadia Code", Consolas, monospace; font-size: 8.5px; letter-spacing: .3px; }
+      .lbl-box { fill: #f8f4e9; }
+    </style>
+    <marker id="dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#73877e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1080" height="660" rx="12"/>
+
+  <!-- users -->
+  <g>
+    <rect class="box" x="32" y="44" width="178" height="132" rx="8"/>
+    <path class="head" d="M40 44h162a8 8 0 0 1 8 8v22H32V52a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="44" y="63">users · 用户</text>
+    <text class="k" x="44" y="90">PK  id</text>
+    <text class="f" x="44" y="106">username  UQ</text>
+    <text class="f" x="44" y="121">city</text>
+    <text class="f" x="44" y="136">level / points</text>
+    <text class="f" x="44" y="151">profile  JSON</text>
+    <text class="f" x="44" y="166">created_at</text>
+  </g>
+
+  <!-- orders -->
+  <g>
+    <rect class="box" x="292" y="44" width="194" height="150" rx="8"/>
+    <path class="head" d="M300 44h178a8 8 0 0 1 8 8v22H292V52a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="304" y="63">orders · 订单</text>
+    <text class="k" x="304" y="90">PK  id</text>
+    <text class="f" x="304" y="106">FK  user_id</text>
+    <text class="f" x="304" y="121">order_no  UQ</text>
+    <text class="f" x="304" y="136">status  ENUM</text>
+    <text class="f" x="304" y="151">total_amount</text>
+    <text class="f" x="304" y="166">discount</text>
+    <text class="f" x="304" y="181">created_at / paid_at</text>
+  </g>
+
+  <!-- order_items -->
+  <g>
+    <rect class="box" x="556" y="44" width="190" height="150" rx="8"/>
+    <path class="head" d="M564 44h174a8 8 0 0 1 8 8v22H556V52a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="568" y="63">order_items · 明细</text>
+    <text class="k" x="568" y="90">PK  id</text>
+    <text class="f" x="568" y="106">FK  order_id</text>
+    <text class="f" x="568" y="121">FK  product_id</text>
+    <text class="f" x="568" y="136">quantity</text>
+    <text class="f" x="568" y="151">unit_price</text>
+    <text class="f" x="568" y="166">UQ (order, product)</text>
+    <text class="f" x="568" y="181">CHECK quantity &gt; 0</text>
+  </g>
+
+  <!-- products -->
+  <g>
+    <rect class="box" x="816" y="44" width="184" height="150" rx="8"/>
+    <path class="head" d="M824 44h168a8 8 0 0 1 8 8v22H816V52a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="828" y="63">products · 商品</text>
+    <text class="k" x="828" y="90">PK  id</text>
+    <text class="f" x="828" y="106">FK  category_id</text>
+    <text class="f" x="828" y="121">sku  UQ</text>
+    <text class="f" x="828" y="136">price / stock</text>
+    <text class="f" x="828" y="151">status  ENUM</text>
+    <text class="f" x="828" y="166">attrs  JSON</text>
+    <text class="f" x="828" y="181">CHECK price &gt;= 0</text>
+  </g>
+
+  <!-- categories -->
+  <g>
+    <rect class="box" x="816" y="264" width="184" height="120" rx="8"/>
+    <path class="head-alt" d="M824 264h168a8 8 0 0 1 8 8v22H816V272a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="828" y="283">categories · 分类</text>
+    <text class="k" x="828" y="310">PK  id</text>
+    <text class="f" x="828" y="326">FK  parent_id  ↺</text>
+    <text class="f" x="828" y="341">name</text>
+    <text class="f" x="828" y="356">sort_no</text>
+    <text class="f" x="828" y="371">自关联两级分类</text>
+  </g>
+
+  <!-- payments -->
+  <g>
+    <rect class="box" x="292" y="264" width="194" height="116" rx="8"/>
+    <path class="head" d="M300 264h178a8 8 0 0 1 8 8v22H292V272a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="304" y="283">payments · 支付</text>
+    <text class="k" x="304" y="310">PK  id</text>
+    <text class="f" x="304" y="326">FK  order_id  UQ</text>
+    <text class="f" x="304" y="341">method  ENUM</text>
+    <text class="f" x="304" y="356">amount / paid_at</text>
+    <text class="f" x="304" y="371">一单一支付</text>
+  </g>
+
+  <!-- reviews -->
+  <g>
+    <rect class="box" x="556" y="264" width="190" height="126" rx="8"/>
+    <path class="head" d="M564 264h174a8 8 0 0 1 8 8v22H556V272a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="568" y="283">reviews · 评论</text>
+    <text class="k" x="568" y="310">PK  id</text>
+    <text class="f" x="568" y="326">FK  user_id</text>
+    <text class="f" x="568" y="341">FK  product_id</text>
+    <text class="f" x="568" y="356">rating  CHECK 1..5</text>
+    <text class="f" x="568" y="371">UQ (user, product)</text>
+  </g>
+
+  <!-- employees -->
+  <g>
+    <rect class="box" x="32" y="312" width="178" height="150" rx="8"/>
+    <path class="head" d="M40 312h162a8 8 0 0 1 8 8v22H32V320a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="44" y="331">employees · 员工</text>
+    <text class="k" x="44" y="358">PK  id</text>
+    <text class="f" x="44" y="374">FK  department_id</text>
+    <text class="f" x="44" y="389">FK  manager_id  ↺</text>
+    <text class="f" x="44" y="404">name / email</text>
+    <text class="f" x="44" y="419">salary</text>
+    <text class="f" x="44" y="434">hired_at / is_active</text>
+    <text class="f" x="44" y="449">CHECK salary &gt;= 0</text>
+  </g>
+
+  <!-- departments -->
+  <g>
+    <rect class="box" x="32" y="530" width="178" height="78" rx="8"/>
+    <path class="head-alt" d="M40 530h162a8 8 0 0 1 8 8v22H32V538a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="44" y="549">departments · 部门</text>
+    <text class="k" x="44" y="576">PK  id</text>
+    <text class="f" x="44" y="592">name  UQ</text>
+  </g>
+
+  <!-- daily_stats -->
+  <g>
+    <rect x="556" y="478" width="190" height="102" rx="8" fill="#fffdf7" stroke="#b9b2a2" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <path fill="#e9e2d3" d="M564 478h174a8 8 0 0 1 8 8v22H556v-22a8 8 0 0 1 8-8Z"/>
+    <text class="h" x="568" y="497" fill="#4a5a54">daily_stats · 汇总</text>
+    <text class="f" x="568" y="524">PK  stat_date</text>
+    <text class="f" x="568" y="540">order_count</text>
+    <text class="f" x="568" y="556">revenue</text>
+    <text class="lbl" x="568" y="571">独立汇总表，无外键</text>
+  </g>
+
+  <!-- relationships -->
+  <path class="rel" d="M210 108 H292" marker-start="url(#dot)"/>
+  <text class="lbl" x="224" y="101">1 : N</text>
+
+  <path class="rel" d="M486 108 H556" marker-start="url(#dot)"/>
+  <text class="lbl" x="500" y="101">1 : N</text>
+
+  <path class="rel" d="M746 112 H816" marker-start="url(#dot)"/>
+  <text class="lbl" x="758" y="105">N : 1</text>
+
+  <path class="rel" d="M900 194 V264" marker-start="url(#dot)"/>
+  <text class="lbl" x="908" y="232">N : 1</text>
+
+  <path class="rel" d="M389 194 V264" marker-start="url(#dot)"/>
+  <text class="lbl" x="397" y="232">1 : 1</text>
+
+  <path class="rel" d="M210 360 V530" marker-start="url(#dot)"/>
+  <text class="lbl" x="218" y="480">N : 1</text>
+
+  <path class="rel" d="M746 310 C790 300, 790 200, 856 194" marker-start="url(#dot)"/>
+  <text class="lbl" x="776" y="240">N : 1</text>
+
+  <!-- self loops -->
+  <path class="rel" d="M210 380 C252 380, 252 420, 210 420" marker-start="url(#dot)"/>
+  <text class="lbl" x="254" y="404">manager 自关联</text>
+
+  <path class="rel" d="M1000 320 C1042 320, 1042 352, 1000 352" marker-start="url(#dot)"/>
+  <text class="lbl" x="1010" y="339">parent 自关联</text>
+
+  <!-- legend -->
+  <g transform="translate(816 535)">
+    <rect x="0" y="0" width="184" height="88" rx="8" fill="#fffdf7" stroke="#d6cdbb"/>
+    <text x="12" y="20" class="lbl" fill="#172621" font-weight="700">LEGEND</text>
+    <line x1="12" y1="36" x2="42" y2="36" class="rel" marker-start="url(#dot)"/>
+    <text x="50" y="39" class="lbl">1 端</text>
+    <line x1="12" y1="54" x2="42" y2="54" class="rel"/>
+    <text x="50" y="57" class="lbl">N 端（无圆点）</text>
+    <text x="12" y="76" class="lbl" fill="#0b6b61">PK 主键 · UQ 唯一 · FK 外键</text>
+  </g>
+</svg>
