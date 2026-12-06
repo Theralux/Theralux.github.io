@@ -603,6 +603,7 @@
     document.getElementById('side-nav').innerHTML = nav;
     document.getElementById('side-extra').innerHTML =
       '<div class="side-extra-label">TOOLS & REVIEW</div>' +
+      '<a class="nav-link" href="final-review.html"><span class="nav-num">FT</span><span class="nav-title">期末总复习</span></a>' +
       '<a class="nav-link" href="#/exam" data-nav-route="exam">' + icon('exam') + '<span class="nav-title">综合测验</span></a>' +
       '<a class="nav-link" href="#/reference" data-nav-route="reference">' + icon('grid') + '<span class="nav-title">语法索引</span></a>' +
       '<a class="nav-link" href="#/cheatsheet" data-nav-route="cheatsheet">' + icon('bolt') + '<span class="nav-title">速查表</span></a>';
