@@ -2,6 +2,8 @@
 
 一份可直接离线打开的 MySQL 8.0 语法复习网站：**教程 + 习题 + 综合测验 + 语法索引 + 速查表**。
 
+在线访问：<https://theralux.github.io/mysql_revise.github.io/>
+
 共 22 章、135 道配套练习、28 道综合测验题，所有示例共用一套电商示例库 `shop_db`。
 
 ## 打开方式
@@ -14,6 +16,8 @@
 python -m http.server 8000
 # 浏览器打开 http://127.0.0.1:8000
 ```
+
+本项目的 GitHub Pages 部署分支是 `gh-pages`，源码与文档在 `main` 分支；更新页面时把 `index.html`、`assets/` 等静态文件同步到 `gh-pages` 即可。
 
 ## 功能
 
