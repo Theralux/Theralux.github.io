@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="一份覆盖 MySQL 8.0 核心语法的系统复习教程，教程与习题结合，包含 22 个章节、130+ 练习题、综合测验与语法速查。">
+  <meta name="theme-color" content="#0f201d">
+  <title>MySQL 语法全书 · 教程与习题</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mysql-book-theme');
+        var theme = saved === 'dark' || saved === 'light' ? saved :
+          (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">跳到正文</a>
+
+  <noscript>
+    <div style="max-width:720px;margin:80px auto;padding:24px;border:1px solid #d8d0c0;border-radius:12px;background:#fffdf7;color:#132320;font-family:system-ui,sans-serif;">
+      这份教程使用 JavaScript 渲染章节、搜索与测验，请启用 JavaScript 后重新打开页面。
+    </div>
+  </noscript>
+
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="课程导航">
+    <div class="sidebar-head">
+      <a class="brand" href="#/home" aria-label="MySQL 语法全书首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M8 13.5C8 10.46 13.37 8 20 8s12 2.46 12 5.5S26.63 19 20 19 8 16.54 8 13.5Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 13.5v13C8 29.54 13.37 32 20 32s12-2.46 12-5.5v-13" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 20c0 3.04 5.37 5.5 12 5.5s12-2.46 12-5.5" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>MySQL 语法全书</strong>
+          <small>8.0 / 系统复习手册</small>
+        </span>
+      </a>
+      <button class="sidebar-close icon-btn" id="sidebar-close" aria-label="关闭导航">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <button class="search-trigger" id="search-trigger" type="button" aria-label="搜索教程内容">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>搜索语法、函数、习题…</span>
+      <kbd>/</kbd>
+    </button>
+
+    <div class="sidebar-scroll">
+      <nav class="side-nav" id="side-nav"></nav>
+      <div class="side-extra" id="side-extra"></div>
+    </div>
+
+    <div class="sidebar-progress">
+      <div class="mini-ring" id="sidebar-ring" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle class="ring-track" cx="20" cy="20" r="15.5"/><circle class="ring-fill" id="sidebar-ring-fill" cx="20" cy="20" r="15.5"/></svg>
+        <span id="sidebar-percent">0%</span>
+      </div>
+      <div class="sidebar-progress-text">
+        <strong id="sidebar-progress-label">尚未开始</strong>
+        <span id="sidebar-progress-sub">完成一章，前进一步</span>
+      </div>
+      <a class="sidebar-go" href="#/home" aria-label="查看学习进度">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <nav class="crumbs" id="crumbs" aria-label="面包屑"></nav>
+      </div>
+      <div class="topbar-actions">
+        <button class="top-action" id="random-btn" type="button" title="随机抽一道练习题">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>
+          <span>随机练习</span>
+        </button>
+        <button class="icon-btn" id="topbar-search" type="button" aria-label="搜索">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="app" tabindex="-1"></main>
+
+    <footer class="site-footer">
+      <div>
+        <strong>MySQL 语法全书</strong>
+        <span>教程 × 习题 × 速查，基于 MySQL 8.0 / 8.4 整理。</span>
+      </div>
+      <div class="footer-links">
+        <a href="final-review.html">期末总复习</a>
+        <a href="non-dql.html">非 DQL 语句</a>
+        <a href="#/exam">综合测验</a>
+        <a href="#/reference">语法索引</a>
+        <a href="#/cheatsheet">速查表</a>
+      </div>
+    </footer>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="search-overlay" id="search-overlay" hidden>
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="搜索教程">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="search-input" type="search" placeholder="搜索 SELECT、窗口函数、索引、习题…" autocomplete="off" spellcheck="false">
+        <button class="search-close" id="search-close" type="button" aria-label="关闭搜索">ESC</button>
+      </div>
+      <div class="search-meta" id="search-meta">输入关键词，在 22 章教程中查找</div>
+      <div class="search-results" id="search-results"></div>
+      <div class="search-hints">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>↵</kbd> 打开</span>
+        <span><kbd>esc</kbd> 关闭</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/highlight.js"></script>
+  <script src="assets/js/data/01-foundation.js"></script>
+  <script src="assets/js/data/02-basics.js"></script>
+  <script src="assets/js/data/03-query.js"></script>
+  <script src="assets/js/data/04-mutation.js"></script>
+  <script src="assets/js/data/05-advanced.js"></script>
+  <script src="assets/js/data/06-practice.js"></script>
+  <script src="assets/js/data/90-exam.js"></script>
+  <script src="assets/js/data/91-reference.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

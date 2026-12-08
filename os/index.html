@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>操作系统 · 期末讲义 — 九章考点串讲</title>
+<meta name="description" content="覆盖操作系统期末全部考点：九章通俗讲义、108 道慕课真题、计算题模板与速查。">
+<meta name="theme-color" content="#0f201d">
+<script>
+(function(){try{var s=localStorage.getItem('os-book-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/os.css">
+</head>
+<body data-page="index">
+<div class="reading-bar"><span id="readbar"></span></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="7" y="9" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 32h12M20 27v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.5 14h6M11.5 18h10M11.5 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="16" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>操作系统 · 期末讲义</strong><small>OS FINAL REVIEW</small></span>
+    </a>
+    <button class="side-close" id="side-close" aria-label="关闭目录">✕</button>
+  </div>
+  <nav class="side-nav">
+      <div class="nav-label">复习路线</div>
+      <a class="nav-link is-active" href="index.html"><span class="nav-num">00</span><span>课程总览</span></a>
+      <a class="nav-link" href="ch01.html"><span class="nav-num">01</span><span>操作系统引论</span></a>
+      <a class="nav-link" href="ch02.html"><span class="nav-num">02</span><span>进程的描述与控制</span></a>
+      <a class="nav-link" href="ch03.html"><span class="nav-num">03</span><span>处理机调度</span></a>
+      <a class="nav-link" href="ch04.html"><span class="nav-num">04</span><span>进程同步与死锁</span></a>
+      <a class="nav-link" href="ch05.html"><span class="nav-num">05</span><span>存储器管理</span></a>
+      <a class="nav-link" href="ch06.html"><span class="nav-num">06</span><span>虚拟存储器</span></a>
+      <a class="nav-link" href="ch07.html"><span class="nav-num">07</span><span>输入输出系统</span></a>
+      <a class="nav-link" href="ch08.html"><span class="nav-num">08</span><span>文件系统</span></a>
+      <a class="nav-link" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
+      <div class="nav-label">工具</div>
+      <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
+    <a class="side-link" href="../index.html">返回学科入口 <span>OPEN ↗</span></a>
+    <a class="side-link" href="../mysql/index.html">MySQL 复习 <span>OPEN ↗</span></a>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" id="menu-btn" aria-label="打开目录" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs">操作系统 · 期末讲义 <span>/</span> <strong class="crumb-tail">操作系统</strong></div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="bank.html">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>真题题库</span>
+      </a>
+      <button class="icon-btn" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="切换深色模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page prose wide">
+<section class="hero">
+  <span class="kicker">Operating Systems · 期末复习</span>
+  <h1>把操作系统的考点<br><em>串成一条线。</em></h1>
+  <p>按河南理工大学《操作系统》期末复习纲要的九个专题重排：每个考点先讲人话，再给计算模板，最后拿慕课单元测验的原题练手。配套 108 道真题与 20 个计算模板，够你把 90 分综合题一题一题啃下来。</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="ch01.html">从第一章开始
+      <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a class="btn btn-secondary" href="bank.html">直接刷真题</a>
+    <a class="btn btn-secondary" href="cheatsheet.html">计算速查</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><strong>9</strong><span>专题 / CHAPTERS</span></div>
+    <div class="stat"><strong>108</strong><span>慕课真题 / QUESTIONS</span></div>
+    <div class="stat"><strong>20</strong><span>计算模板 / TEMPLATES</span></div>
+    <div class="stat"><strong>90</strong><span>综合题分值 / POINTS</span></div>
+  </div>
+</section>
+
+<h2 style="margin-top:0">先搞清楚这场考试长什么样</h2>
+
+<p>复习纲要里写得明明白白：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>题型</th>
+<th>数量</th>
+<th>分值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>判断改错题</td>
+<td>2 道</td>
+<td>各 5 分，共 10 分</td>
+<td>先判断对错，<strong>再改错</strong>；只写"对/错"通常拿不到满分</td>
+</tr>
+<tr>
+<td>综合题</td>
+<td>6 道</td>
+<td>共 90 分</td>
+<td>覆盖九章，<strong>全是计算与画图大题</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">一句话策略</span></p>
+<p>10 分的判断改错靠"背细节"，90 分的综合题靠"背模板"。所以这份讲义的重心是：<strong>每章都给一个能照抄的计算套路</strong>，考场上换个数就能写。</p>
+</div>
+<h2 id="s1">九章复习地图</h2>
+<div class="card-grid">
+  <a class="card" href="ch01.html">
+    <div class="card-top"><span class="card-no">CH 01</span></div>
+    <h3>操作系统引论</h3>
+    <p>三类系统对比表、四大特征、双态与特权指令、系统调用与原语。</p>
+    <div class="card-tags"><span class="tag">对比表</span><span class="tag amber">22 题</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-top"><span class="card-no">CH 02</span></div>
+    <h3>进程的描述与控制</h3>
+    <p>前趋图、五状态转换、PCB、线程、进程通信与信号量入门。</p>
+    <div class="card-tags"><span class="tag">状态图</span><span class="tag amber">29 题</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-top"><span class="card-no">CH 03</span></div>
+    <h3>处理机调度</h3>
+    <p>FCFS、SJF、HRRN、RR、多级反馈队列，周转时间全套算法。</p>
+    <div class="card-tags"><span class="tag">必考计算</span><span class="tag amber">16 题</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-top"><span class="card-no">CH 04</span></div>
+    <h3>进程同步与死锁</h3>
+    <p>临界区四准则、PV 操作、生产者消费者、银行家算法。</p>
+    <div class="card-tags"><span class="tag">PV 编程</span><span class="tag amber">17 题</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-top"><span class="card-no">CH 05</span></div>
+    <h3>存储器管理</h3>
+    <p>动态分区四算法、分页、分段、段页式与地址变换。</p>
+    <div class="card-tags"><span class="tag">地址变换</span><span class="tag ghost">无慕课题</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-top"><span class="card-no">CH 06</span></div>
+    <h3>虚拟存储器</h3>
+    <p>局部性原理、请求分页、FIFO/LRU 置换、缺页率与抖动。</p>
+    <div class="card-tags"><span class="tag">必考计算</span><span class="tag amber">8 题</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-top"><span class="card-no">CH 07</span></div>
+    <h3>输入输出系统</h3>
+    <p>四种 I/O 控制方式、单双缓冲计算、SPOOLing、磁盘调度。</p>
+    <div class="card-tags"><span class="tag">缓冲公式</span><span class="tag ghost">无慕课题</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-top"><span class="card-no">CH 08</span></div>
+    <h3>文件系统</h3>
+    <p>逻辑/物理结构、FCB 与 inode、目录检索、文件共享。</p>
+    <div class="card-tags"><span class="tag">结构对比</span><span class="tag amber">16 题</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-top"><span class="card-no">CH 09</span></div>
+    <h3>磁盘存储器管理</h3>
+    <p>磁盘地址、位示图字号位号、成组链接、索引文件容量。</p>
+    <div class="card-tags"><span class="tag">必考计算</span><span class="tag ghost">并入第 8 章题</span></div>
+  </a>
+</div>
+
+<h2 id="s2">怎么用这份讲义</h2>
+<ol class="steps">
+<li><strong>先看考点地图</strong>：每章开头那张表，告诉你"这个考点会怎么考"。表里标"必须背"的，考前一周每天过一遍。</li>
+<li><strong>读"人话"部分</strong>：讲义刻意用小饭店、排队打饭、图书馆占座这类比喻开场，先把直觉建立起来，再看公式。</li>
+<li><strong>抄计算模板</strong>：第 3、4、5、6、7、9 章各有一套"考场照抄"的步骤。综合题 90 分，主要就吃这几套。</li>
+<li><strong>刷真题</strong>：看完一章就去题库筛对应章节，做错的会自动留痕，隔天再刷一遍。</li>
+<li><strong>考前扫速查页</strong>：把九个专题的公式压在一页里，进考场前 10 分钟看这个就够。</li>
+</ol>
+<div class="callout callout-note">
+<p><span class="callout-title">题库说明</span></p>
+<p>题库里的 108 道题来自《操作系统》慕课各章单元测验（第一、二、三、四、六、七章），答案与解析以慕课导出的参考答案为准。个别判断题的表述口径可能与教材略有出入，<strong>若与老师课件冲突，以课件为准</strong>。</p>
+</div>
+<div class="callout callout-tip">
+<p><span class="callout-title">缺的两章题怎么办</span></p>
+<p>慕课只导出了六章的测验题：<strong>第五章（存储器管理）</strong> 与 <strong>第七、九章的计算部分</strong>没有配套选择题。这三块恰好是<strong>综合题的重灾区</strong>，所以讲义里给它们补了完整的例题与自测，题库里则用其余六章的题来覆盖公共知识点。</p>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>操作系统 · 期末讲义</strong>　依河南理工大学《操作系统》慕课与汤小丹《计算机操作系统》整理。</div>
+    <div class="footer-links">
+      <a href="index.html">课程总览</a>
+      <a href="bank.html">真题题库</a>
+      <a href="cheatsheet.html">计算速查</a>
+      <a href="../index.html">学科入口</a>
+    </div>
+  </footer>
+</div>
+
+<button class="back-top" id="back-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+
+<script src="assets/os.js"></script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 虚拟存储器 · 操作系统期末讲义</title>
+<meta name="description" content="局部性原理、请求分页、FIFO / LRU、抖动与工作集">
+<meta name="theme-color" content="#0f201d">
+<script>
+(function(){try{var s=localStorage.getItem('os-book-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/os.css">
+</head>
+<body data-page="ch06">
+<div class="reading-bar"><span id="readbar"></span></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="7" y="9" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 32h12M20 27v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.5 14h6M11.5 18h10M11.5 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="16" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>操作系统 · 期末讲义</strong><small>OS FINAL REVIEW</small></span>
+    </a>
+    <button class="side-close" id="side-close" aria-label="关闭目录">✕</button>
+  </div>
+  <nav class="side-nav">
+      <div class="nav-label">复习路线</div>
+      <a class="nav-link" href="index.html"><span class="nav-num">00</span><span>课程总览</span></a>
+      <a class="nav-link" href="ch01.html"><span class="nav-num">01</span><span>操作系统引论</span></a>
+      <a class="nav-link" href="ch02.html"><span class="nav-num">02</span><span>进程的描述与控制</span></a>
+      <a class="nav-link" href="ch03.html"><span class="nav-num">03</span><span>处理机调度</span></a>
+      <a class="nav-link" href="ch04.html"><span class="nav-num">04</span><span>进程同步与死锁</span></a>
+      <a class="nav-link" href="ch05.html"><span class="nav-num">05</span><span>存储器管理</span></a>
+      <a class="nav-link is-active" href="ch06.html"><span class="nav-num">06</span><span>虚拟存储器</span></a>
+      <a class="nav-link" href="ch07.html"><span class="nav-num">07</span><span>输入输出系统</span></a>
+      <a class="nav-link" href="ch08.html"><span class="nav-num">08</span><span>文件系统</span></a>
+      <a class="nav-link" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
+      <div class="nav-label">工具</div>
+      <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
+      <div class="nav-label">本章目录</div>
+      <a class="nav-link toc-link" data-target="s1" href="#s1"><span class="nav-num">·</span><span>考点地图</span></a>
+      <a class="nav-link toc-link" data-target="s2" href="#s2"><span class="nav-num">·</span><span>6.1 局部性原理：虚拟存储的底气</span></a>
+      <a class="nav-link toc-link" data-target="s3" href="#s3"><span class="nav-num">·</span><span>6.2 虚拟存储器是什么</span></a>
+      <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>6.3 请求分页的硬件支持</span></a>
+      <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>6.4 页面置换算法</span></a>
+      <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>6.5 抖动与工作集</span></a>
+      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>真题精讲</span></a>
+      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>易错清单</span></a>
+      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>一分钟自测</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
+    <a class="side-link" href="../index.html">返回学科入口 <span>OPEN ↗</span></a>
+    <a class="side-link" href="../mysql/index.html">MySQL 复习 <span>OPEN ↗</span></a>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" id="menu-btn" aria-label="打开目录" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs">操作系统 · 期末讲义 <span>/</span> <strong class="crumb-tail">06 虚拟存储器</strong></div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="bank.html">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>真题题库</span>
+      </a>
+      <button class="icon-btn" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="切换深色模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page prose">
+<div class="ch-head"><span class="kicker">Chapter 06　·　8 道真题</span></div>
+<h1>虚拟存储器</h1>
+<blockquote>
+<p><strong>一句话抓手</strong>：内存不够用怎么办？<strong>不全装进来，用到哪页调哪页</strong>。这一章的核心就三样：<strong>局部性原理</strong>（凭啥敢这么干）、<strong>请求分页的硬件</strong>（靠什么干）、<strong>页面置换算法</strong>（装不下时淘汰谁）。</p>
+</blockquote>
+<h2 id="s1">考点地图</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>常见考法</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>局部性原理</td>
+<td>单选"时间局部性的原因"</td>
+<td>必背</td>
+</tr>
+<tr>
+<td>虚拟存储器的定义与容量</td>
+<td>判断、单选</td>
+<td>会解释"三个限制"</td>
+</tr>
+<tr>
+<td>请求分页的页表字段</td>
+<td>单选"换出时参考哪一位"</td>
+<td>必背</td>
+</tr>
+<tr>
+<td>缺页中断</td>
+<td>单选"什么时候处理"</td>
+<td><strong>必背</strong></td>
+</tr>
+<tr>
+<td>FIFO / LRU / OPT</td>
+<td><strong>综合题：算缺页率</strong></td>
+<td><strong>必须会算</strong></td>
+</tr>
+<tr>
+<td>Belady 异常</td>
+<td>单选、判断</td>
+<td>必知</td>
+</tr>
+<tr>
+<td>抖动与工作集</td>
+<td>单选</td>
+<td>理解</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s2">6.1 局部性原理：虚拟存储的底气</h2>
+<p>程序运行时并不是"均匀地"访问整个地址空间，而是呈现出两种局部性：</p>
+<ul>
+<li><strong>时间局部性</strong>：刚被访问过的数据/指令，<strong>很快还会被访问</strong>。典型原因：<strong>循环结构</strong>、重复调用同一函数。</li>
+<li><strong>空间局部性</strong>：刚被访问的地址附近的单元，<strong>很快会被访问</strong>。典型原因：<strong>数组、顺序执行的指令</strong>。</li>
+</ul>
+<div class="callout callout-key">
+<p><span class="callout-title">真题原话</span></p>
+<p>"程序<strong>时间局部性</strong>的典型原因是——<strong>循环结构</strong>。"
+"空间局部性"的典型原因是"数组结构"或"顺序执行"。</p>
+</div>
+<h2 id="s3">6.2 虚拟存储器是什么</h2>
+<p><strong>定义</strong>：虚拟存储器是指具有<strong>请求调入功能</strong>和<strong>置换功能</strong>，能从逻辑上对内存容量加以扩充的一种存储器系统。</p>
+<p>三个要点：</p>
+<ol>
+<li><strong>逻辑上扩充</strong>，物理上并没有变大；</li>
+<li>进程<strong>不必一次性全部装入</strong>内存，也不必在内存中连续存放；</li>
+<li>靠<strong>请求调页</strong>和<strong>页面置换</strong>实现。</li>
+</ol>
+<div class="callout callout-key">
+<p><span class="callout-title">虚拟存储器容量的三个限制</span></p>
+<ul>
+<li>受<strong>逻辑地址位数</strong>限制（最多能编出多少地址）；</li>
+<li>受<strong>外存（磁盘）容量</strong>限制（装不下就真的装不下）；</li>
+<li>受<strong>内存容量</strong>影响（影响性能，不影响逻辑大小）。</li>
+</ul>
+<p>所以题库里"虚拟存储器使程序大小不受内存物理大小限制" → <strong>正确</strong>；"进程不需要一次全部装入内存" → <strong>正确</strong>。</p>
+</div>
+<p><strong>实现方式</strong>：请求分页（最常用）、请求分段、请求段页式。</p>
+<h2 id="s4">6.3 请求分页的硬件支持</h2>
+<p>相比基本分页，请求分页的页表项要<strong>多四个字段</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+<th>考点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>状态位 P</strong></td>
+<td>该页是否已在内存</td>
+<td>决定是否缺页</td>
+</tr>
+<tr>
+<td><strong>访问位 A</strong></td>
+<td>最近是否被访问过</td>
+<td>供置换算法参考</td>
+</tr>
+<tr>
+<td><strong>修改位 M</strong></td>
+<td>调入后是否被修改过</td>
+<td><strong>决定换出时要不要写回磁盘</strong></td>
+</tr>
+<tr>
+<td><strong>外存地址</strong></td>
+<td>该页在磁盘上的位置</td>
+<td>调入时用</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">真题原话</span></p>
+<p>"在请求分页的页表中，选择页面换出时要参考的是——<strong>修改位</strong>。"（因为没改过就不用写回，直接覆盖即可，省一次磁盘 I/O）</p>
+</div>
+<h3>缺页中断：一种特殊的中断</h3>
+<p>当访问的页不在内存时，硬件产生<strong>缺页中断</strong>，由操作系统把页调入。</p>
+<p>三个性质必须记牢：</p>
+<ol>
+<li><strong>属于内中断（故障 fault）</strong>，不是外中断；</li>
+<li>在<strong>指令执行期间</strong>产生，而不是指令结束时；</li>
+<li><strong>一条指令执行期间可能产生多次缺页中断</strong>——比如一条 <code>ADD A, B</code> 两个操作数都缺页，就要中断两次。</li>
+</ol>
+<div class="callout callout-key">
+<p><span class="callout-title">真题原话</span></p>
+<p>"缺页中断是在<strong>指令执行中间</strong>处理的。"
+"访问的页不在内存时，通过<strong>缺页中断</strong>把所缺的页调入内存。"</p>
+</div>
+<h3>地址变换流程</h3>
+<ol class="steps">
+<li>查<strong>快表</strong>：命中 → 直接拿物理块号（此时若修改位为 0，置 1）。</li>
+<li>快表未命中 → 查<strong>内存页表</strong>：若状态位为 0 → <strong>缺页中断</strong>，调页（若内存满则先置换）。</li>
+<li>调页完成后<strong>更新页表</strong>，并把该表项<strong>写入快表</strong>。</li>
+<li>用物理块号拼出物理地址。</li>
+</ol>
+<h2 id="s5">6.4 页面置换算法</h2>
+<p>内存满了，要换出一页，换谁？这就是置换算法。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>算法</th>
+<th>规则</th>
+<th>评价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OPT（最佳）</strong></td>
+<td>淘汰<strong>将来最长时间不用</strong>的页</td>
+<td>缺页率最低，但<strong>无法实现</strong>（要预知未来），只用来做评价基准</td>
+</tr>
+<tr>
+<td><strong>FIFO（先进先出）</strong></td>
+<td>淘汰<strong>最早进入</strong>内存的页</td>
+<td>简单，但<strong>会淘汰常用页</strong>；存在 <strong>Belady 异常</strong></td>
+</tr>
+<tr>
+<td><strong>LRU（最近最久未使用）</strong></td>
+<td>淘汰<strong>最长时间没被访问</strong>的页</td>
+<td>性能接近 OPT，但需要硬件支持（寄存器/栈），开销大</td>
+</tr>
+<tr>
+<td><strong>CLOCK（时钟）</strong></td>
+<td>FIFO + 访问位：遇到 A=1 就跳过并置 0，遇到 A=0 就换出</td>
+<td>LRU 的低成本近似</td>
+</tr>
+<tr>
+<td><strong>改进型 CLOCK</strong></td>
+<td>用（访问位, 修改位）四类，优先换"没访问、没修改"的</td>
+<td>减少写回次数</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">Belady 异常</span></p>
+<p><strong>FIFO 会出现"物理块增多、缺页反而增加"的怪事</strong>，这叫 <strong>Belady 异常</strong>。LRU、OPT 属于<strong>堆栈类算法</strong>，不会出现 Belady 异常。</p>
+</div>
+<h3>计算模板：照这张表填</h3>
+<ol class="steps">
+<li>画一张表：列是<strong>引用串的每一项</strong>，行是<strong>物理块</strong>。</li>
+<li>每一项都在当前块里找：<strong>命中</strong>就打勾，不动块。</li>
+<li>没命中：<strong>有空块</strong> → 直接放入；<strong>没空块</strong> → 按算法规则选一个换出。</li>
+<li>数出<strong>缺页次数</strong>，<code>缺页率 = 缺页次数 ÷ 总访问次数</code>。</li>
+</ol>
+<h3>例题：FIFO 的 Belady 异常</h3>
+<p>引用串：<strong>1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5</strong></p>
+<p><strong>3 个物理块（FIFO）</strong>：缺页 <strong>9</strong> 次，缺页率 75%。</p>
+<p><strong>4 个物理块（FIFO）</strong>：缺页 <strong>10</strong> 次，缺页率 83%。</p>
+<div class="callout callout-warn">
+<p><span class="callout-title">块多了反而更差</span></p>
+<p>从 3 块加到 4 块，缺页次数从 9 涨到 10——这就是 Belady 异常。同样的串换成 <strong>LRU</strong>，4 块时缺页只有 <strong>8</strong> 次（9 → 8，正常下降），因为 LRU 是堆栈类算法。</p>
+</div>
+<div class="callout callout-tip">
+<p><span class="callout-title">手算技巧</span></p>
+<p>FIFO 只要记住"<strong>进队的先后顺序</strong>"，每次换就淘汰队首；LRU 要记住"<strong>最近访问的先后</strong>"，每次换就淘汰最久没碰的。做题时在块旁边标一个小序号（进入/访问的次序），比死记快得多。</p>
+</div>
+<h2 id="s6">6.5 抖动与工作集</h2>
+<ul>
+<li><strong>抖动（颠簸）</strong>：分配给进程的物理块太少，刚换出的页马上又要用，于是不停地换入换出，CPU 大部分时间在等磁盘。</li>
+<li><strong>工作集</strong>：在某段时间间隔 Δ 内，进程实际访问的页的集合。操作系统应该保证分配给进程的块数 <strong>≥ 工作集大小</strong>，否则就会抖动。</li>
+</ul>
+<hr>
+<h2 id="s7">真题精讲</h2>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>程序时间局限性的典型原因是（ ）</strong>
+A. 程序的顺序执行　B. 循环结构　C. 程序的并发执行　D. 数组结构</p>
+<p><strong>答案：B。</strong>
+<strong>思路</strong>：<strong>时间</strong>局部性 = "同一份东西反复用"，最典型就是循环体里的变量和指令。<strong>数组结构</strong>和<strong>顺序执行</strong>带来的是<strong>空间</strong>局部性。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>缺页中断是在（ ）时处理的</strong>
+A. 指令开始执行时　B. 指令执行中间　C. 指令执行结束时　D. 时钟中断到来时</p>
+<p><strong>答案：B。</strong>
+<strong>思路</strong>：缺页中断是<strong>故障（fault）</strong>类内中断：CPU 在执行一条指令的过程中发现要访问的页不在内存，<strong>当场陷入</strong>处理，处理完再<strong>重新执行</strong>这条指令。它不是"指令结束时才结算"的。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>请求分页存储管理中的页表有 6 个访问字段，其中（ ）在选择页面换出时参考</strong>
+A. 状态位　B. 外存地址　C. 修改位　D. 访问字段</p>
+<p><strong>答案：C。</strong>
+<strong>思路</strong>：换出一页时最关心"<strong>要不要写回磁盘</strong>"。<strong>修改位为 0</strong> 说明这页调入后没改过，磁盘上还有一样的副本，直接丢弃即可；<strong>修改位为 1</strong> 才必须写回。这一步能省下大量磁盘 I/O。</p>
+</div>
+</div>
+<h2 id="s8">易错清单</h2>
+<div class="callout callout-warn">
+<p><span class="callout-title">八条</span></p>
+<ol>
+<li>把时间局部性和空间局部性的原因说反 → 时间靠<strong>循环</strong>，空间靠<strong>数组/顺序</strong>。</li>
+<li>认为虚拟存储器"物理上扩大了内存" → 只是<strong>逻辑扩充</strong>。</li>
+<li>认为缺页中断是外中断 → 是<strong>内中断（故障）</strong>。</li>
+<li>认为一条指令最多缺页一次 → 可能<strong>多次</strong>。</li>
+<li>认为 FIFO 一定比 LRU 差一点点 → 它有 <strong>Belady 异常</strong>，块多了可能更差。</li>
+<li>认为 OPT 可以实现 → <strong>不可实现</strong>，只作基准。</li>
+<li>认为缺页率随物理块增加一定下降 → 只有堆栈类算法保证。</li>
+<li>忘了"越界"和"缺页"是两种不同的中断 → 越界是<strong>地址非法</strong>，缺页是<strong>页不在内存</strong>。</li>
+</ol>
+</div>
+<h2 id="s9">一分钟自测</h2>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 1：为什么 LRU 不会出现 Belady 异常？</span></p>
+<p>因为 LRU 满足<strong>堆栈性质</strong>：n 个块时驻留的页集合，一定是 n+1 个块时驻留集合的<strong>子集</strong>。块多了，能"罩住"的页只会更多不会更少，缺页自然单调不增。FIFO 不满足这个性质，所以会翻车。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 2：既然 OPT 最好，为什么不直接用？</span></p>
+<p>因为它要求知道<strong>未来</strong>的访问序列。操作系统不是预言家——它只能看到过去（LRU 用历史近似未来）。所以 OPT 只在理论分析和算法比较时使用，实际系统用 LRU/CLOCK 这类"用过去预测未来"的算法。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 3：抖动和缺页率是什么关系？</span></p>
+<p>抖动是缺页率<strong>恶性升高</strong>的结果：块太少 → 缺页率高 → 频繁调页 → CPU 等待 → 系统吞吐骤降 → 操作系统可能进一步减少块数 → 更糟。所以防抖动的关键是<strong>保证每个进程的块数不低于工作集</strong>。</p>
+</div>
+<nav class="chapter-nav"><a class="prev" href="ch05.html"><span class="cn-label">← 上一章</span><span class="cn-title">05 存储器管理</span></a><a class="next" href="ch07.html"><span class="cn-label">下一章 →</span><span class="cn-title">07 输入输出系统</span></a></nav>
+
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>操作系统 · 期末讲义</strong>　依河南理工大学《操作系统》慕课与汤小丹《计算机操作系统》整理。</div>
+    <div class="footer-links">
+      <a href="index.html">课程总览</a>
+      <a href="bank.html">真题题库</a>
+      <a href="cheatsheet.html">计算速查</a>
+      <a href="../index.html">学科入口</a>
+    </div>
+  </footer>
+</div>
+
+<button class="back-top" id="back-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+
+<script src="assets/os.js"></script>
+</body>
+</html>
