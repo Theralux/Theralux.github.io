@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02 进程的描述与控制 · 操作系统期末讲义</title>
+<meta name="description" content="前趋图、状态转换、PCB、线程与进程通信、信号量">
+<meta name="theme-color" content="#0f201d">
+<script>
+(function(){try{var s=localStorage.getItem('os-book-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/os.css">
+</head>
+<body data-page="ch02">
+<div class="reading-bar"><span id="readbar"></span></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="7" y="9" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 32h12M20 27v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.5 14h6M11.5 18h10M11.5 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="16" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>操作系统 · 期末讲义</strong><small>OS FINAL REVIEW</small></span>
+    </a>
+    <button class="side-close" id="side-close" aria-label="关闭目录">✕</button>
+  </div>
+  <nav class="side-nav">
+      <div class="nav-label">复习路线</div>
+      <a class="nav-link" href="index.html"><span class="nav-num">00</span><span>课程总览</span></a>
+      <a class="nav-link" href="ch01.html"><span class="nav-num">01</span><span>操作系统引论</span></a>
+      <a class="nav-link is-active" href="ch02.html"><span class="nav-num">02</span><span>进程的描述与控制</span></a>
+      <a class="nav-link" href="ch03.html"><span class="nav-num">03</span><span>处理机调度</span></a>
+      <a class="nav-link" href="ch04.html"><span class="nav-num">04</span><span>进程同步与死锁</span></a>
+      <a class="nav-link" href="ch05.html"><span class="nav-num">05</span><span>存储器管理</span></a>
+      <a class="nav-link" href="ch06.html"><span class="nav-num">06</span><span>虚拟存储器</span></a>
+      <a class="nav-link" href="ch07.html"><span class="nav-num">07</span><span>输入输出系统</span></a>
+      <a class="nav-link" href="ch08.html"><span class="nav-num">08</span><span>文件系统</span></a>
+      <a class="nav-link" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
+      <div class="nav-label">工具</div>
+      <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
+      <div class="nav-label">本章目录</div>
+      <a class="nav-link toc-link" data-target="s1" href="#s1"><span class="nav-num">·</span><span>考点地图</span></a>
+      <a class="nav-link toc-link" data-target="s2" href="#s2"><span class="nav-num">·</span><span>2.1 前趋图：先画关系，再谈并发</span></a>
+      <a class="nav-link toc-link" data-target="s3" href="#s3"><span class="nav-num">·</span><span>2.2 进程是什么</span></a>
+      <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>2.3 状态转换：这一章的命根子</span></a>
+      <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>2.4 进程控制：全靠原语</span></a>
+      <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>2.5 线程：轻量级的进程</span></a>
+      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>2.6 进程通信：三种方式</span></a>
+      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>真题精讲</span></a>
+      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>易错清单</span></a>
+      <a class="nav-link toc-link" data-target="s10" href="#s10"><span class="nav-num">·</span><span>一分钟自测</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
+    <a class="side-link" href="../index.html">返回学科入口 <span>OPEN ↗</span></a>
+    <a class="side-link" href="../mysql/index.html">MySQL 复习 <span>OPEN ↗</span></a>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" id="menu-btn" aria-label="打开目录" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs">操作系统 · 期末讲义 <span>/</span> <strong class="crumb-tail">02 进程的描述与控制</strong></div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="bank.html">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>真题题库</span>
+      </a>
+      <button class="icon-btn" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="切换深色模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page prose">
+<div class="ch-head"><span class="kicker">Chapter 02　·　29 道真题</span></div>
+<h1>进程的描述与控制</h1>
+<blockquote>
+<p><strong>一句话抓手</strong>：进程这一章就讲三件事——<strong>进程怎么来的</strong>（程序并发执行 → 需要描述 → PCB）、<strong>进程怎么变的</strong>（五状态来回转换）、<strong>进程之间怎么说话</strong>（通信与同步）。状态转换图必须能默画出来，这是第二章的命根子。</p>
+</blockquote>
+<h2 id="s1">考点地图</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>常见考法</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前趋图</td>
+<td>单选"用什么图描述执行关系"</td>
+<td>记住"有向无环"</td>
+</tr>
+<tr>
+<td>顺序 vs 并发执行</td>
+<td>单选"哪个不是顺序执行的特征"</td>
+<td>背三对特征</td>
+</tr>
+<tr>
+<td>进程的特征与 PCB</td>
+<td>判断"OS 靠什么感知进程"</td>
+<td>必背</td>
+</tr>
+<tr>
+<td>五状态转换</td>
+<td>单选、判断反复考</td>
+<td><strong>必须默画</strong></td>
+</tr>
+<tr>
+<td>队列容量</td>
+<td>单选"就绪队列最多几个"</td>
+<td>记结论</td>
+</tr>
+<tr>
+<td>进程创建的原因</td>
+<td>单选"哪个不会引起创建"</td>
+<td>记四条</td>
+</tr>
+<tr>
+<td>进程通信方式</td>
+<td>单选"管道靠什么共享"</td>
+<td>记三种</td>
+</tr>
+<tr>
+<td>线程</td>
+<td>单选"线程能不能创建进程"</td>
+<td>记结论</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s2">2.1 前趋图：先画关系，再谈并发</h2>
+<p><strong>前趋图</strong>是一个<strong>有向无环图（DAG）</strong>：结点表示程序段或进程，有向边 <code>Pi → Pj</code> 表示"Pi 必须执行完，Pj 才能开始"。</p>
+<p>无环是硬性要求——有环就意味着互相等待，永远开始不了（这就是死锁的雏形）。</p>
+<div class="callout callout-key">
+<p><span class="callout-title">一句话</span></p>
+<p>前趋图 = <strong>有向 + 无环</strong>。真题选项里"无向图""无向无环图"都是干扰项。</p>
+</div>
+<h3>顺序执行 vs 并发执行</h3>
+<p>这是第一章"并发"的延伸，三对特征必须背熟：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>顺序执行</th>
+<th>并发执行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>特征一</td>
+<td><strong>顺序性</strong>（严格按序）</td>
+<td><strong>间断性</strong>（走走停停）</td>
+</tr>
+<tr>
+<td>特征二</td>
+<td><strong>封闭性</strong>（独占全机资源，结果不受外界影响）</td>
+<td><strong>失去封闭性</strong>（资源共享，结果受别人影响）</td>
+</tr>
+<tr>
+<td>特征三</td>
+<td><strong>可再现性</strong>（同环境同初值 → 同结果）</td>
+<td><strong>不可再现性</strong>（结果与执行速度有关）</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-warn">
+<p><span class="callout-title">一句话辨析</span></p>
+<p>"封闭性"说的是<strong>运行时独占全机资源</strong>，所以结果不受外界干扰；"可再现性"说的是<strong>给定条件，多次运行结果相同</strong>。两个词经常被互换，考试就爱在这上面设陷阱。</p>
+</div>
+<h2 id="s3">2.2 进程是什么</h2>
+<p><strong>定义</strong>：进程是程序的一次执行过程，是系统进行<strong>资源分配和调度</strong>的基本单位。</p>
+<p><strong>四个特征</strong>：</p>
+<ol>
+<li><strong>动态性</strong>（最基本）：进程是程序的一次执行，有生命周期，会创建、会消亡；</li>
+<li><strong>并发性</strong>：多个进程可以同存于内存，交替执行；</li>
+<li><strong>独立性</strong>：独立获得资源、独立调度的基本单位；</li>
+<li><strong>异步性</strong>：以不可预知的速度推进。</li>
+</ol>
+<p><strong>结构特征</strong>：进程 = 程序段 + 数据段 + <strong>PCB</strong>。</p>
+<h3>PCB：进程的身份证</h3>
+<p><strong>进程控制块（PCB）</strong> 是操作系统感知进程存在的<strong>唯一标志</strong>。PCB 里存着：</p>
+<ul>
+<li>进程标识符（PID）、用户标识符；</li>
+<li>处理器状态（寄存器、PSW、栈指针）；</li>
+<li>进程调度信息（状态、优先级、等待时间）；</li>
+<li>进程控制信息（程序和数据地址、同步机制、资源清单）。</li>
+</ul>
+<div class="callout callout-key">
+<p><span class="callout-title">必背</span></p>
+<p>"操作系统是通过进程控制块感知进程存在的" → <strong>正确</strong>。PCB 一旦被撤销，进程就消亡了。</p>
+</div>
+<h2 id="s4">2.3 状态转换：这一章的命根子</h2>
+<h3>三种基本状态</h3>
+<ul>
+<li><strong>就绪（Ready）</strong>：万事俱备，只差 CPU；</li>
+<li><strong>运行（Running）</strong>：占着 CPU 在跑；</li>
+<li><strong>阻塞/等待（Blocked）</strong>：在等某个事件（I/O 完成、信号量、资源），<strong>给它 CPU 也跑不了</strong>。</li>
+</ul>
+<p>加上<strong>创建</strong>和<strong>终止</strong>，就是五状态模型；再加<strong>挂起</strong>，就是七状态模型（静止就绪、静止阻塞）。</p>
+<h3>四条合法转换</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>转换</th>
+<th>触发原因</th>
+<th>主动/被动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>就绪 → 运行</td>
+<td>进程调度（分派 CPU）</td>
+<td>被动</td>
+</tr>
+<tr>
+<td>运行 → 就绪</td>
+<td>时间片用完 / 被高优先级抢占</td>
+<td>被动</td>
+</tr>
+<tr>
+<td>运行 → 阻塞</td>
+<td>请求 I/O、申请缓冲失败、P 操作失败</td>
+<td><strong>主动</strong></td>
+</tr>
+<tr>
+<td>阻塞 → 就绪</td>
+<td>I/O 完成、资源可用、V 操作唤醒</td>
+<td>被动</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">三条铁律（真题最爱）</span></p>
+<ol>
+<li><strong>阻塞 → 运行</strong> 不可能——必须先回到就绪队列排队。</li>
+<li><strong>就绪 → 阻塞</strong> 不可能——没占 CPU 就没资格"请求"什么。</li>
+<li>进程<strong>只能阻塞自己，不能唤醒自己</strong>——唤醒必须由别的进程（或中断）来做。</li>
+</ol>
+</div>
+<div class="callout callout-tip">
+<p><span class="callout-title">为什么"运行 → 阻塞"一定引起调度</span></p>
+<p>因为 CPU 立刻空出来了，必须马上挑一个就绪进程上来，否则浪费。而"运行 → 就绪"（时间片到）同样要调度。真正<strong>不一定</strong>引起调度的是"阻塞 → 就绪"——只是队列里多了一个人，CPU 并没有空。</p>
+</div>
+<h3>队列容量：两个数字</h3>
+<p>单 CPU、系统中有 n 个进程：</p>
+<ul>
+<li><strong>就绪队列最多 n − 1 个</strong>：因为至少有一个在运行（或正在被调度）；</li>
+<li><strong>阻塞队列最多 n 个</strong>：极端情况下所有进程都在等 I/O，CPU 空转。</li>
+</ul>
+<p>真题原话："系统中有 n 个进程，则就绪队列和等待队列的最大进程数分别为 <strong>n−1, n</strong>"。</p>
+<h2 id="s5">2.4 进程控制：全靠原语</h2>
+<p>进程控制包括创建、终止、阻塞、唤醒、挂起、激活，<strong>全部用原语实现</strong>（因为不能被中断打断）。</p>
+<p><strong>引起进程创建的四件事</strong>：</p>
+<ol>
+<li>用户登录；</li>
+<li>作业调度（把作业调入内存建进程）；</li>
+<li>提供服务（如打印服务）；</li>
+<li>应用请求（程序自己 fork）。</li>
+</ol>
+<div class="callout callout-warn">
+<p><span class="callout-title">易错</span></p>
+<p>"进程调度"<strong>不会</strong>创建进程——它只是把已有的就绪进程送上 CPU。这是真题的原题陷阱。</p>
+</div>
+<h2 id="s6">2.5 线程：轻量级的进程</h2>
+<p><strong>为什么要有线程</strong>：进程切换要换地址空间、开销大。把"资源分配单位"（进程）和"调度执行单位"（线程）分开，切换就轻了。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>进程</th>
+<th>线程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是什么</td>
+<td>资源分配的基本单位</td>
+<td><strong>调度和分派</strong>的基本单位</td>
+</tr>
+<tr>
+<td>拥有资源</td>
+<td>拥有独立地址空间</td>
+<td>基本不拥有，共享所属进程的资源</td>
+</tr>
+<tr>
+<td>切换开销</td>
+<td>大（换页表、换上下文）</td>
+<td>小（只换少量寄存器）</td>
+</tr>
+<tr>
+<td>通信</td>
+<td>需要 IPC 机制</td>
+<td>直接读写共享变量（所以更危险）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>两类线程</strong>：</p>
+<ul>
+<li><strong>用户级线程</strong>：由线程库在用户态管理，内核只看见一个进程。切换快，但一个线程阻塞会导致整个进程阻塞，也不能利用多核。</li>
+<li><strong>内核级线程</strong>：由内核管理，能利用多核，一个阻塞不影响别的线程，但切换要进内核。</li>
+</ul>
+<div class="callout callout-warn">
+<p><span class="callout-title">关系题</span></p>
+<p>"一个线程可以创建多个进程" → <strong>错</strong>。线程不能创建进程，只能创建线程；进程才能创建进程。</p>
+</div>
+<h2 id="s7">2.6 进程通信：三种方式</h2>
+<p>进程之间地址空间独立，<strong>不能直接访问对方的地址空间</strong>——这是所有通信方式存在的前提。</p>
+<ol>
+<li><strong>共享存储器</strong>：在内存划一块共享区，双方读写。<strong>速度最快</strong>（少一次拷贝），但要自己解决同步。</li>
+<li><strong>消息传递</strong>：以消息为单位，通过发送/接收原语交换。分直接（指名道姓）和间接（信箱）。适合分布式。</li>
+<li><strong>管道（pipe）</strong>：本质是一个<strong>共享文件</strong>（pipe 文件），写进程往一头写，读进程从另一头读。<strong>半双工</strong>，固定缓冲区，读写要同步。</li>
+</ol>
+<div class="callout callout-key">
+<p><span class="callout-title">真题原话</span></p>
+<p>"管道通信机制利用<strong>共享文件</strong>实现读写进程之间的信息流动"。
+"进程之间的数据交换<strong>不能</strong>通过访问进程地址空间实现"——因为地址空间是隔离的。</p>
+</div>
+<hr>
+<h2 id="s8">真题精讲</h2>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>进程在（ ）发生转换时一定会引起进程调度</strong>
+A. 就绪到挂起　B. 等待到就绪　C. 就绪到运行　D. 运行到等待</p>
+<p><strong>答案：D。</strong>
+<strong>思路</strong>：判断标准是"<strong>CPU 是否空出来了</strong>"。
+- 运行 → 等待：CPU 空了，必须立刻调度 → <strong>一定</strong>引起；
+- 等待 → 就绪：只是队列多一个，CPU 没空 → 不一定；
+- 就绪 → 挂起：进程离开内存，CPU 本来就没在跑它；
+- 就绪 → 运行：这是调度的<strong>结果</strong>，不是原因。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>某个进程从等待态转为就绪状态不可能因为（ ）</strong>
+A. 打印机完成了一次打印操作　B. 某进程成功执行加锁操作　C. 某进程执行完临界区代码　D. 正在执行的进程结束</p>
+<p><strong>答案：B。</strong>
+<strong>思路</strong>：等待 → 就绪是"<strong>事件发生了</strong>"的结果。A 是 I/O 完成；C 是锁释放（其他等待者被唤醒）；D 是 CPU 让出。而 B"成功加锁"意味着<strong>该进程拿到了资源</strong>，它是从运行态继续跑，不是从等待态被唤醒——恰恰相反，加锁失败才会进入等待。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 判断</span></div>
+<div class="exam-body">
+<p><strong>处于阻塞状态的进程得到 CPU 资源后可以立即执行。（ ）</strong></p>
+<p><strong>答案：错误。</strong>
+<strong>思路</strong>：阻塞态的本质是"<strong>条件不满足，给 CPU 也没用</strong>"。阻塞进程必须先被唤醒、转入就绪态，再排队等调度，才能执行。所以"阻塞 + CPU = 立即执行"是不成立的。</p>
+</div>
+</div>
+<h2 id="s9">易错清单</h2>
+<div class="callout callout-warn">
+<p><span class="callout-title">八条高频坑</span></p>
+<ol>
+<li>前趋图说成"有向图" → 必须是<strong>有向无环图</strong>。</li>
+<li>把"封闭性"和"可再现性"的解释对调。</li>
+<li>认为"阻塞 → 运行"可以发生 → <strong>不行</strong>。</li>
+<li>认为进程能唤醒自己 → 只能<strong>阻塞</strong>自己。</li>
+<li>认为"就绪队列最多 n 个" → 单 CPU 时是 <strong>n−1</strong>。</li>
+<li>把"进程调度"当成创建进程的原因。</li>
+<li>认为线程能创建进程 → <strong>不能</strong>。</li>
+<li>认为管道靠"共享内存"实现 → 靠<strong>共享文件</strong>。</li>
+</ol>
+</div>
+<h2 id="s10">一分钟自测</h2>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 1：为什么"阻塞 → 就绪"不一定引起调度？</span></p>
+<p>因为调度器只在"CPU 空闲"或"有更高优先级进程出现"时才需要重新决策。阻塞进程被唤醒后只是进了就绪队列，当前进程该跑还跑，不一定要换人。只有当新就绪的进程优先级更高（抢占式）时才触发切换。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 2：PCB 到底存了什么？为什么要常驻内存？</span></p>
+<p>存三类信息：标识信息、处理器现场信息、调度与控制信息。常驻内存是因为操作系统要<strong>随时</strong>查询和修改进程状态——如果 PCB 在磁盘上，每次调度都要读盘，系统会慢到不可用。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 3：既然线程共享地址空间，为什么还说线程通信"更危险"？</span></p>
+<p>因为共享就意味着<strong>没有隔离</strong>。一个线程把全局变量改坏、或者把栈写穿，整个进程都会崩；而进程之间出错是隔离的。所以线程编程必须靠锁和原子操作来"人造"秩序。</p>
+</div>
+<nav class="chapter-nav"><a class="prev" href="ch01.html"><span class="cn-label">← 上一章</span><span class="cn-title">01 操作系统引论</span></a><a class="next" href="ch03.html"><span class="cn-label">下一章 →</span><span class="cn-title">03 处理机调度</span></a></nav>
+
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>操作系统 · 期末讲义</strong>　依河南理工大学《操作系统》慕课与汤小丹《计算机操作系统》整理。</div>
+    <div class="footer-links">
+      <a href="index.html">课程总览</a>
+      <a href="bank.html">真题题库</a>
+      <a href="cheatsheet.html">计算速查</a>
+      <a href="../index.html">学科入口</a>
+    </div>
+  </footer>
+</div>
+
+<button class="back-top" id="back-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+
+<script src="assets/os.js"></script>
+</body>
+</html>

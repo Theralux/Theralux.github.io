@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>09 磁盘存储器管理 · 操作系统期末讲义</title>
+<meta name="description" content="磁盘地址、位示图、成组链接、索引文件容量计算">
+<meta name="theme-color" content="#0f201d">
+<script>
+(function(){try{var s=localStorage.getItem('os-book-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/os.css">
+</head>
+<body data-page="ch09">
+<div class="reading-bar"><span id="readbar"></span></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="7" y="9" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 32h12M20 27v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.5 14h6M11.5 18h10M11.5 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="16" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>操作系统 · 期末讲义</strong><small>OS FINAL REVIEW</small></span>
+    </a>
+    <button class="side-close" id="side-close" aria-label="关闭目录">✕</button>
+  </div>
+  <nav class="side-nav">
+      <div class="nav-label">复习路线</div>
+      <a class="nav-link" href="index.html"><span class="nav-num">00</span><span>课程总览</span></a>
+      <a class="nav-link" href="ch01.html"><span class="nav-num">01</span><span>操作系统引论</span></a>
+      <a class="nav-link" href="ch02.html"><span class="nav-num">02</span><span>进程的描述与控制</span></a>
+      <a class="nav-link" href="ch03.html"><span class="nav-num">03</span><span>处理机调度</span></a>
+      <a class="nav-link" href="ch04.html"><span class="nav-num">04</span><span>进程同步与死锁</span></a>
+      <a class="nav-link" href="ch05.html"><span class="nav-num">05</span><span>存储器管理</span></a>
+      <a class="nav-link" href="ch06.html"><span class="nav-num">06</span><span>虚拟存储器</span></a>
+      <a class="nav-link" href="ch07.html"><span class="nav-num">07</span><span>输入输出系统</span></a>
+      <a class="nav-link" href="ch08.html"><span class="nav-num">08</span><span>文件系统</span></a>
+      <a class="nav-link is-active" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
+      <div class="nav-label">工具</div>
+      <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
+      <div class="nav-label">本章目录</div>
+      <a class="nav-link toc-link" data-target="s1" href="#s1"><span class="nav-num">·</span><span>考点地图</span></a>
+      <a class="nav-link toc-link" data-target="s2" href="#s2"><span class="nav-num">·</span><span>9.1 三种文件物理结构</span></a>
+      <a class="nav-link toc-link" data-target="s3" href="#s3"><span class="nav-num">·</span><span>9.2 索引文件最大容量：综合题模板</span></a>
+      <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>9.3 磁盘空闲空间管理</span></a>
+      <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>9.4 目录检索要读几次盘：综合题模板</span></a>
+      <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>9.5 磁盘地址与成组链接</span></a>
+      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>真题精讲（补充）</span></a>
+      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>易错清单</span></a>
+      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>一分钟自测</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
+    <a class="side-link" href="../index.html">返回学科入口 <span>OPEN ↗</span></a>
+    <a class="side-link" href="../mysql/index.html">MySQL 复习 <span>OPEN ↗</span></a>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" id="menu-btn" aria-label="打开目录" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs">操作系统 · 期末讲义 <span>/</span> <strong class="crumb-tail">09 磁盘存储器管理</strong></div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="bank.html">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>真题题库</span>
+      </a>
+      <button class="icon-btn" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="切换深色模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page prose">
+<div class="ch-head"><span class="kicker">Chapter 09　·　计算题专题</span></div>
+<h1>磁盘存储器管理</h1>
+<blockquote>
+<p><strong>一句话抓手</strong>：这一章是<strong>计算题的富矿</strong>——文件物理结构（连续/链接/索引）、索引文件最大容量、位示图字号位号、目录检索访盘次数。复习纲要把它单列成一章，说明<strong>必考大题</strong>。</p>
+</blockquote>
+<h2 id="s1">考点地图</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>常见考法</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>三种物理结构</td>
+<td>单选"适合随机访问且易扩展的是谁"</td>
+<td><strong>必背对比表</strong></td>
+</tr>
+<tr>
+<td>连续结构的 FCB</td>
+<td>单选"需要哪些信息"</td>
+<td>必背</td>
+</tr>
+<tr>
+<td><strong>索引文件最大容量</strong></td>
+<td><strong>综合题</strong></td>
+<td><strong>必须会算</strong></td>
+</tr>
+<tr>
+<td>空闲空间管理方法</td>
+<td>单选"位示图能干什么"</td>
+<td>必背</td>
+</tr>
+<tr>
+<td><strong>位示图字号位号</strong></td>
+<td><strong>综合题</strong></td>
+<td><strong>必须会算</strong></td>
+</tr>
+<tr>
+<td><strong>目录检索访盘次数</strong></td>
+<td><strong>综合题</strong></td>
+<td><strong>必须会算</strong></td>
+</tr>
+<tr>
+<td>成组链接法</td>
+<td>单选、简答</td>
+<td>理解</td>
+</tr>
+<tr>
+<td>磁盘地址</td>
+<td>单选"由哪几部分组成"</td>
+<td>必背</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s2">9.1 三种文件物理结构</h2>
+<p>物理结构 = 文件在磁盘上<strong>怎么放</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>连续结构</th>
+<th>链接结构</th>
+<th>索引结构</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>怎么放</td>
+<td>占用<strong>连续</strong>的盘块</td>
+<td>每块存<strong>下一块的指针</strong></td>
+<td>索引表记录所有块号</td>
+</tr>
+<tr>
+<td>随机访问</td>
+<td><strong>支持</strong>（算一下地址就到）</td>
+<td><strong>不支持</strong>（只能顺藤摸瓜）</td>
+<td><strong>支持</strong></td>
+</tr>
+<tr>
+<td>文件扩展</td>
+<td><strong>困难</strong>（后面可能被占）</td>
+<td><strong>容易</strong>（找个空闲块接上）</td>
+<td><strong>容易</strong></td>
+</tr>
+<tr>
+<td>碎片</td>
+<td><strong>外部碎片</strong></td>
+<td>无外部碎片</td>
+<td>无外部碎片</td>
+</tr>
+<tr>
+<td>额外开销</td>
+<td>无</td>
+<td>每块要存指针</td>
+<td>索引块</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>顺序读写、<strong>视频/音频</strong></td>
+<td>顺序读写、日志</td>
+<td>通用（UNIX/Windows 都用）</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">两个必背结论</span></p>
+<ul>
+<li><strong>"适合随机访问且易于文件扩展"→ 索引结构</strong>。连续结构能随机访问但<strong>难扩展</strong>；链接结构易扩展但<strong>不能随机访问</strong>。</li>
+<li><strong>"CD-ROM 视频快速随机播放，性能最好"→ 连续结构</strong>。视频要的是<strong>稳定高速的顺序读取</strong>，连续结构没有寻道和索引开销，最合适。</li>
+</ul>
+</div>
+<h3>连续结构的 FCB 要存什么</h3>
+<p>既然文件占一段连续盘块，FCB 里只要记 <strong>① 首块地址</strong>和 <strong>② 文件长度</strong>（块数），就能算出任意一块的位置。</p>
+<div class="callout callout-key">
+<p><span class="callout-title">真题原话</span></p>
+<p>"若文件采用连续结构，则 FCB 中有关文件物理位置的信息应包括——<strong>首块地址 Ⅰ 和 文件长度 Ⅱ</strong>"（不需要索引表地址）。</p>
+</div>
+<h3>链接结构的两副面孔</h3>
+<ul>
+<li><strong>隐式链接</strong>：指针存在<strong>数据块</strong>里。每块只能顺序访问，且指针占用了数据块空间。</li>
+<li><strong>显式链接（FAT）</strong>：把所有指针集中成一张 <strong>文件分配表（FAT）</strong> 放在内存。查 FAT 就能知道下一块在哪，<strong>支持随机访问</strong>，但 FAT 要常驻内存。</li>
+</ul>
+<h3>索引结构：单级、多级、混合</h3>
+<ul>
+<li><strong>单级索引</strong>：一个索引表指向所有数据块。文件大了索引表也很大。</li>
+<li><strong>多级索引</strong>：索引表本身再分块、再建索引。支持超大文件，但访问一块要多次读索引。</li>
+<li><strong>混合索引（UNIX 采用）</strong>：inode 里放若干个<strong>直接地址项</strong> + 一级间接 + 二级间接 + 三级间接。小文件用直接项（快），大文件才动用间接项（省）。</li>
+</ul>
+<h2 id="s3">9.2 索引文件最大容量：综合题模板</h2>
+<ol class="steps">
+<li>算<strong>每个索引块能装多少个地址项</strong>：<code>每块项数 = 盘块大小 ÷ 地址项大小</code>。</li>
+<li>算<strong>直接地址</strong>能覆盖的数据量：<code>直接项数 × 块大小</code>。</li>
+<li>算<strong>一级间接</strong>：<code>一级间接项数 × 每块项数 × 块大小</code>。</li>
+<li>算<strong>二级间接</strong>：<code>二级间接项数 × 每块项数² × 块大小</code>。</li>
+<li>全部相加，注意单位换算（B → KB → MB）。</li>
+</ol>
+<div class="formula">
+<p><span class="fx">总容量 = 直接项×块 + 一级项×n×块 + 二级项×n²×块 + …</span>
+<span class="fx-note">n = 每块能装的地址项数 = 块大小 ÷ 地址项大小</span></p>
+</div>
+<h3>例题：真题原题</h3>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>设文件索引结点中有 7 个地址项：4 个直接地址、2 个一级间接、1 个二级间接。每个地址项 4B，磁盘索引块和数据块均为 256B。可表示的单个文件最大长度是（ ）</strong>
+A. 16516KB　B. 519KB　C. 33KB　D. 1057KB</p>
+<p><strong>解析</strong>：</p>
+<ul>
+<li>每块能装地址项：256 ÷ 4 = <strong>64 个</strong></li>
+<li>直接部分：4 × 256B = <strong>1024B</strong></li>
+<li>一级间接：2 × 64 × 256B = <strong>32768B</strong></li>
+<li>二级间接：1 × 64 × 64 × 256B = <strong>1048576B</strong></li>
+<li>合计 = 1024 + 32768 + 1048576 = <strong>1082368B</strong></li>
+<li>换算：1082368 ÷ 1024 = <strong>1057KB</strong></li>
+</ul>
+<p><strong>答案：D。</strong></p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">教材例题 · 综合</span></div>
+<div class="exam-body">
+<p><strong>文件系统采用两级索引分配。每个磁盘块 1KB，每个盘块号占 4B，求单个文件的最大长度。</strong></p>
+<ul>
+<li>每块项数 = 1024 ÷ 4 = <strong>256</strong></li>
+<li>两级索引能寻址的数据块数 = 256 × 256 = <strong>65536 块</strong></li>
+<li>最大长度 = 65536 × 1KB = <strong>64 MB</strong></li>
+</ul>
+</div>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">最容易错的地方</span></p>
+<ol>
+<li><strong>忘了加直接部分</strong>（题目给了直接项就一定要算）。</li>
+<li><strong>单位不换算</strong>：算出来是 1082368B，选项却是 KB。</li>
+<li>把"地址项大小"当成"块大小"去除。</li>
+<li>二级间接忘了平方，写成 <code>2 × 64 × 256</code>。</li>
+</ol>
+</div>
+<h2 id="s4">9.3 磁盘空闲空间管理</h2>
+<p>磁盘上哪些块还空着？四种管理方法：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>做法</th>
+<th>优缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>空闲表法</strong></td>
+<td>用一张表记录每个空闲区的【起始块号, 块数】</td>
+<td>适合<strong>连续分配</strong>，空闲区少时高效</td>
+</tr>
+<tr>
+<td><strong>空闲链表法</strong></td>
+<td>把空闲块串成链</td>
+<td>实现简单，但查找慢</td>
+</tr>
+<tr>
+<td><strong>位示图法</strong></td>
+<td>每个块用<strong>1 个二进制位</strong>表示：0 空闲 / 1 占用</td>
+<td><strong>最省空间</strong>、查找快，支持任意分配</td>
+</tr>
+<tr>
+<td><strong>成组链接法</strong></td>
+<td>把空闲块<strong>分组</strong>，每组的<strong>第一块</strong>记录下一组的块号和数量</td>
+<td>UNIX 采用，兼顾空间与效率</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">真题原话</span></p>
+<p>"<strong>位示图</strong>可用于——<strong>磁盘空间的管理</strong>。"（也可用于内存管理，但选项里往往把它和"文件目录查找""文件保密"混在一起）
+"可用于文件系统管理空闲磁盘块的数据结构是——<strong>位图、空闲磁盘块链、FAT</strong>"（<strong>索引结点不行</strong>，它管的是单个文件的地址，不是空闲块）。</p>
+</div>
+<h3>位示图：字号与位号</h3>
+<p>位示图把磁盘块按"字"排成矩阵，每个字有若干位。要定位第 b 块：</p>
+<div class="formula">
+<p><span class="fx">块号从 1 起：字号 = ⌈b ÷ 字长⌉，位号 = (b − 1) mod 字长 + 1</span>
+<span class="fx">块号从 0 起：字号 = ⌊b ÷ 字长⌋，位号 = b mod 字长</span></p>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>用 8 个字（字长 32 位）组成的位示图管理内存。用户归还块号为 100 的块时，它对应位示图的位置是（ ）</strong>
+A. 字号 4，位号 4　B. 字号 4，位号 5　C. 字号 3，位号 5　D. 字号 3，位号 4</p>
+<p><strong>解析</strong>：本题采用<strong>块号、字号、位号都从 1 开始</strong>的口径。</p>
+<ul>
+<li>字号 = ⌈100 ÷ 32⌉ = ⌈3.125⌉ = <strong>4</strong></li>
+<li>位号 = (100 − 1) mod 32 + 1 = 99 mod 32 + 1 = 3 + 1 = <strong>4</strong></li>
+</ul>
+<p><strong>答案：A。</strong></p>
+</div>
+</div>
+<div class="callout callout-tip">
+<p><span class="callout-title">怎么判断用哪套口径</span></p>
+<p>看题目里<strong>块号的起点</strong>，以及选项的形态。如果按 0 起算得到 (3,4)（选项 D），按 1 起算得到 (4,4)（选项 A），而答案给的是 A，说明这道题用 <strong>1 起</strong>。
+<strong>考场上先两种都算一遍，对得上的那个就是命题人的口径</strong>——这比死记硬背安全得多。</p>
+</div>
+<h2 id="s5">9.4 目录检索要读几次盘：综合题模板</h2>
+<div class="formula">
+<p><span class="fx">每块装的目录项数 = 盘块大小 ÷ FCB 大小</span>
+<span class="fx">目录占用的块数 = 目录项总数 ÷ 每块项数（向上取整）</span>
+<span class="fx">平均访盘次数 = (目录块数 + 1) ÷ 2</span></p>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>某文件系统 FCB 占 64B，盘块 1KB，采用一级目录，目录中有 3200 个目录项。查找一个文件平均需要访问磁盘（ ）次</strong>
+A. 50　B. 54　C. 100　D. 200</p>
+<p><strong>解析</strong>：</p>
+<ul>
+<li>每块装：1024 ÷ 64 = <strong>16 个 FCB</strong></li>
+<li>目录块数：3200 ÷ 16 = <strong>200 块</strong></li>
+<li>平均查找：顺序查，最好第 1 块命中、最坏第 200 块命中，平均 <strong>(1 + 200) ÷ 2 = 100.5 ≈ 100</strong></li>
+</ul>
+<p><strong>答案：C。</strong></p>
+</div>
+</div>
+<div class="callout callout-tip">
+<p><span class="callout-title">为什么能变快</span></p>
+<p>要么<strong>减少目录块数</strong>（用索引结点把目录项变小，见第 8 章），要么<strong>减少查找范围</strong>（两级目录、当前目录、哈希目录）。这道题的 100 次访盘，就是"目录太大"的代价。</p>
+</div>
+<h2 id="s6">9.5 磁盘地址与成组链接</h2>
+<p><strong>磁盘地址</strong>由三部分组成：<strong>柱面号（磁道号） + 盘面号（磁头号） + 扇区号</strong>。</p>
+<p>读取顺序有讲究：<strong>同一柱面的不同盘面</strong>切换最便宜（只换磁头，不用寻道），所以磁盘按柱面组织，先读满一个柱面再移到下一个。</p>
+<p><strong>成组链接法</strong>（UNIX）：</p>
+<ul>
+<li>把空闲块分成若干组，每组 <strong>100 块</strong>左右；</li>
+<li>每组的<strong>第一块</strong>存放"下一组的块号 + 本组块数"；</li>
+<li>系统内存里只保留<strong>当前组</strong>的块号表，用完一组再读下一组；</li>
+<li>好处：既不像空闲表那样占大量内存，也不像链表那样一次只能取一块。</li>
+</ul>
+<hr>
+<h2 id="s7">真题精讲（补充）</h2>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>下列文件物理结构中，适合随机访问且易于文件扩展的是（ ）</strong>
+A. 链式结构且磁盘块变长　B. 链式结构且磁盘块定长　C. 连续结构　D. 索引结构</p>
+<p><strong>答案：D。</strong>
+<strong>思路</strong>：题目要<strong>同时</strong>满足"随机访问"和"易扩展"。连续结构能随机访问但扩展难；链接结构易扩展但不能随机访问；<strong>只有索引结构两头都占</strong>。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>文件系统采用连续结构时，FCB 中有关文件物理位置的信息应包括（ ）</strong>
+Ⅰ. 首块地址　Ⅱ. 文件长度　Ⅲ. 索引表地址
+A. Ⅰ、Ⅲ　B. Ⅰ、Ⅱ　C. 仅 Ⅰ　D. Ⅱ、Ⅲ</p>
+<p><strong>答案：B。</strong>
+<strong>思路</strong>：连续结构 = "从第 X 块开始，连续占 N 块"。所以只要<strong>首块地址</strong>和<strong>长度</strong>，第 i 块的位置 = 首块 + i。索引表是索引结构才有的东西。</p>
+</div>
+</div>
+<h2 id="s8">易错清单</h2>
+<div class="callout callout-warn">
+<p><span class="callout-title">八条</span></p>
+<ol>
+<li>认为连续结构"易扩展" → <strong>难扩展</strong>，这是它最大的硬伤。</li>
+<li>认为链接结构支持随机访问 → <strong>不支持</strong>（隐式链接）。</li>
+<li>索引容量题忘记加直接地址部分。</li>
+<li>索引容量题算出字节数不换算成选项单位。</li>
+<li>位示图直接用块号除以字长、不管起点 → <strong>先判断口径</strong>。</li>
+<li>平均访盘次数写成"目录块数"→ 是 <strong>(块数 + 1) ÷ 2</strong>。</li>
+<li>认为"索引结点"能管理空闲块 → 它管<strong>单个文件的地址</strong>。</li>
+<li>认为成组链接法是"链表"→ 它是<strong>分组 + 组内表</strong>，比链表高效。</li>
+</ol>
+</div>
+<h2 id="s9">一分钟自测</h2>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 1：为什么 UNIX 用"混合索引"而不用纯多级索引？</span></p>
+<p>绝大多数文件都很小（几 KB）。纯多级索引访问一个小文件也要读索引块，太浪费。混合索引给 inode 留了十几个直接地址项，小文件<strong>一次都不用读索引块</strong>，直接在 inode 里就拿到了块号；大文件再逐级启用间接项。这是"按文件大小分级付费"的思路。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 2：位示图管理 1TB 磁盘（块 4KB）需要多大空间？</span></p>
+<p>块数 = 1TB ÷ 4KB = 2³⁰，每块 1 位 → 2³⁰ bit = 128 MB。看起来不小，但相对 1TB 只有万分之一点二，非常划算。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 3：为什么磁盘按"柱面"而不是"盘面"组织数据？</span></p>
+<p>因为换磁头（同柱面不同盘面）<strong>不需要寻道</strong>，只是电子切换，几乎瞬时；而换柱面要移动机械臂，是毫秒级的操作。把数据放在同一柱面上连续读，能把最慢的寻道摊薄。</p>
+</div>
+<nav class="chapter-nav"><a class="prev" href="ch08.html"><span class="cn-label">← 上一章</span><span class="cn-title">08 文件系统</span></a><a class="next" href="bank.html"><span class="cn-label">下一步 →</span><span class="cn-title">去刷真题</span></a></nav>
+
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>操作系统 · 期末讲义</strong>　依河南理工大学《操作系统》慕课与汤小丹《计算机操作系统》整理。</div>
+    <div class="footer-links">
+      <a href="index.html">课程总览</a>
+      <a href="bank.html">真题题库</a>
+      <a href="cheatsheet.html">计算速查</a>
+      <a href="../index.html">学科入口</a>
+    </div>
+  </footer>
+</div>
+
+<button class="back-top" id="back-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+
+<script src="assets/os.js"></script>
+</body>
+</html>

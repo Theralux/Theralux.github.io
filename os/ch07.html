@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>07 输入输出系统 · 操作系统期末讲义</title>
+<meta name="description" content="I/O 控制方式、单双缓冲、SPOOLing、磁盘调度">
+<meta name="theme-color" content="#0f201d">
+<script>
+(function(){try{var s=localStorage.getItem('os-book-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/os.css">
+</head>
+<body data-page="ch07">
+<div class="reading-bar"><span id="readbar"></span></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="7" y="9" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 32h12M20 27v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.5 14h6M11.5 18h10M11.5 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="16" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>操作系统 · 期末讲义</strong><small>OS FINAL REVIEW</small></span>
+    </a>
+    <button class="side-close" id="side-close" aria-label="关闭目录">✕</button>
+  </div>
+  <nav class="side-nav">
+      <div class="nav-label">复习路线</div>
+      <a class="nav-link" href="index.html"><span class="nav-num">00</span><span>课程总览</span></a>
+      <a class="nav-link" href="ch01.html"><span class="nav-num">01</span><span>操作系统引论</span></a>
+      <a class="nav-link" href="ch02.html"><span class="nav-num">02</span><span>进程的描述与控制</span></a>
+      <a class="nav-link" href="ch03.html"><span class="nav-num">03</span><span>处理机调度</span></a>
+      <a class="nav-link" href="ch04.html"><span class="nav-num">04</span><span>进程同步与死锁</span></a>
+      <a class="nav-link" href="ch05.html"><span class="nav-num">05</span><span>存储器管理</span></a>
+      <a class="nav-link" href="ch06.html"><span class="nav-num">06</span><span>虚拟存储器</span></a>
+      <a class="nav-link is-active" href="ch07.html"><span class="nav-num">07</span><span>输入输出系统</span></a>
+      <a class="nav-link" href="ch08.html"><span class="nav-num">08</span><span>文件系统</span></a>
+      <a class="nav-link" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
+      <div class="nav-label">工具</div>
+      <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
+      <div class="nav-label">本章目录</div>
+      <a class="nav-link toc-link" data-target="s1" href="#s1"><span class="nav-num">·</span><span>考点地图</span></a>
+      <a class="nav-link toc-link" data-target="s2" href="#s2"><span class="nav-num">·</span><span>7.1 四种 I/O 控制方式</span></a>
+      <a class="nav-link toc-link" data-target="s3" href="#s3"><span class="nav-num">·</span><span>7.2 I/O 软件层次</span></a>
+      <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>7.3 缓冲：这一节必考</span></a>
+      <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>7.4 设备分配与 SPOOLing</span></a>
+      <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>7.5 磁盘与磁盘调度</span></a>
+      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>例题精讲</span></a>
+      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>易错清单</span></a>
+      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>一分钟自测</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
+    <a class="side-link" href="../index.html">返回学科入口 <span>OPEN ↗</span></a>
+    <a class="side-link" href="../mysql/index.html">MySQL 复习 <span>OPEN ↗</span></a>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" id="menu-btn" aria-label="打开目录" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs">操作系统 · 期末讲义 <span>/</span> <strong class="crumb-tail">07 输入输出系统</strong></div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="bank.html">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>真题题库</span>
+      </a>
+      <button class="icon-btn" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="切换深色模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page prose">
+<div class="ch-head"><span class="kicker">Chapter 07　·　计算题专题</span></div>
+<h1>输入输出系统</h1>
+<blockquote>
+<p><strong>一句话抓手</strong>：这一章就两条主线——<strong>CPU 怎么少管闲事</strong>（I/O 控制方式从"亲自盯着"到"交给通道"），和<strong>数据怎么少搬几趟</strong>（单缓冲、双缓冲）。再加一个磁盘调度，就齐了。复习纲要特意点了"缓冲区管理（课本 242–243 页）"，说明这里<strong>必有一道计算题</strong>。</p>
+</blockquote>
+<h2 id="s1">考点地图</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>常见考法</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四种 I/O 控制方式</td>
+<td>单选"谁参与、几次中断"</td>
+<td><strong>必须背成表</strong></td>
+</tr>
+<tr>
+<td>I/O 软件层次</td>
+<td>单选"设备无关性在哪层"</td>
+<td>理解</td>
+</tr>
+<tr>
+<td><strong>单缓冲 / 双缓冲计算</strong></td>
+<td><strong>综合题</strong></td>
+<td><strong>必须会算</strong></td>
+</tr>
+<tr>
+<td>SPOOLing</td>
+<td>单选"把独占设备变成共享设备"</td>
+<td>必背</td>
+</tr>
+<tr>
+<td>设备分配的数据结构</td>
+<td>单选 DCT/COCT/CHCT</td>
+<td>记住四个表</td>
+</tr>
+<tr>
+<td>磁盘访问时间</td>
+<td>综合题第一问</td>
+<td>必会算</td>
+</tr>
+<tr>
+<td>磁盘调度算法</td>
+<td><strong>综合题：算移动磁道数</strong></td>
+<td><strong>必须会算</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s2">7.1 四种 I/O 控制方式</h2>
+<p>这是本章最核心的一张表，按"CPU 参与程度"从多到少排列：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>谁在控制</th>
+<th>一次中断管多少</th>
+<th>CPU 在干什么</th>
+<th>数据流向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>程序直接控制（轮询）</strong></td>
+<td>CPU</td>
+<td>无中断，CPU <strong>死等</strong></td>
+<td>反复查状态位，什么也干不了</td>
+<td>设备 → CPU 寄存器 → 内存</td>
+</tr>
+<tr>
+<td><strong>中断驱动</strong></td>
+<td>CPU</td>
+<td><strong>1 个字节 / 1 个字</strong>一次中断</td>
+<td>发完命令就去干别的，中断来了再搬</td>
+<td>设备 → CPU → 内存</td>
+</tr>
+<tr>
+<td><strong>DMA</strong></td>
+<td>DMA 控制器</td>
+<td><strong>1 个数据块</strong>一次中断</td>
+<td>只在开始和结束时介入</td>
+<td>设备 → <strong>内存</strong>（不经 CPU）</td>
+</tr>
+<tr>
+<td><strong>通道</strong></td>
+<td>通道（一台小处理器）</td>
+<td><strong>1 组数据块</strong></td>
+<td>只发一条 I/O 指令，剩下全交给通道</td>
+<td>设备 → 内存</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">一句话记</span></p>
+<p><strong>轮询靠 CPU 盯着，中断靠 CPU 搬，DMA 靠控制器搬一块，通道靠小 CPU 搬一堆。</strong></p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">最容易错的一点</span></p>
+<p>DMA 也需要<strong>中断</strong>——只是从"每个字节一次"变成"<strong>每块一次</strong>"。所以"引入 DMA 后就不需要中断了"是错的。</p>
+</div>
+<h2 id="s3">7.2 I/O 软件层次</h2>
+<p>从用户往下，一共四层：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>干什么</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用户层 I/O 软件</td>
+<td>调用库函数（如 <code>printf</code>）</td>
+<td>与设备无关</td>
+</tr>
+<tr>
+<td><strong>设备独立性软件</strong></td>
+<td>把逻辑设备名映射成物理设备、缓冲、差错控制</td>
+<td><strong>"设备无关性"就在这一层</strong></td>
+</tr>
+<tr>
+<td>设备驱动程序</td>
+<td>把抽象命令翻译成设备能懂的指令</td>
+<td>与硬件<strong>强相关</strong></td>
+</tr>
+<tr>
+<td>中断处理程序</td>
+<td>处理 I/O 完成中断</td>
+<td>最底层</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>逻辑设备表（LUT）</strong> 就在设备独立性软件层，负责"<strong>逻辑设备名 → 物理设备</strong>"的映射。这样程序里写 <code>printer</code>，换成别的打印机也不用改代码。</p>
+<h2 id="s4">7.3 缓冲：这一节必考</h2>
+<p><strong>为什么需要缓冲</strong>：</p>
+<ol>
+<li>缓和 CPU 与 I/O 设备<strong>速度不匹配</strong>的矛盾；</li>
+<li>减少对 CPU 的<strong>中断频率</strong>；</li>
+<li>解决<strong>数据粒度</strong>不匹配的问题。</li>
+</ol>
+<h3>单缓冲：一次只能装一块</h3>
+<p>一块数据要经历三段：<strong>T</strong>（从设备输入到缓冲区）、<strong>M</strong>（从缓冲区送到用户区）、<strong>C</strong>（CPU 处理）。</p>
+<div class="formula">
+<p><span class="fx">单缓冲：每块平均耗时 = max(C, T) + M</span>
+<span class="fx-note">因为输入和处理可以部分重叠，但"送到用户区"必须独占缓冲区</span></p>
+</div>
+<h3>双缓冲：两块轮流用</h3>
+<div class="formula">
+<p><span class="fx">双缓冲：每块平均耗时 = max(C + M, T)</span>
+<span class="fx-note">一块在被 CPU 处理时，另一块可以同时接收新数据</span></p>
+</div>
+<div class="callout callout-tip">
+<p><span class="callout-title">什么时候双缓冲没用</span></p>
+<p>如果 <strong>T 远大于 C + M</strong>（设备极慢），双缓冲也只能干等设备，两者耗时都等于 T，此时<strong>双缓冲没有收益</strong>。所以判断"要不要双缓冲"，先比 <code>C + M</code> 和 <code>T</code>。</p>
+</div>
+<h3>例题</h3>
+<p>设备输入一块的时间 <strong>T = 200 μs</strong>，缓冲区送到用户区 <strong>M = 100 μs</strong>，CPU 处理 <strong>C = 150 μs</strong>。求单缓冲和双缓冲下处理一块的平均时间。</p>
+<p><strong>单缓冲</strong>：max(C, T) + M = max(150, 200) + 100 = 200 + 100 = <strong>300 μs</strong></p>
+<p><strong>双缓冲</strong>：max(C + M, T) = max(250, 200) = <strong>250 μs</strong></p>
+<div class="callout callout-key">
+<p><span class="callout-title">结论</span></p>
+<p>这里 <code>C + M = 250 &gt; T = 200</code>，说明 CPU 侧是瓶颈，<strong>双缓冲能把设备等待藏起来</strong>，每块省 50 μs。反过来若 <code>T</code> 更大，双缓冲就省不出时间了。</p>
+</div>
+<p><strong>缓冲池</strong>：系统统一管理一组缓冲区，分成<strong>空缓冲队列</strong>、<strong>输入队列</strong>、<strong>输出队列</strong>，按需取用。比"每个设备配一对缓冲区"更省内存。</p>
+<h2 id="s5">7.4 设备分配与 SPOOLing</h2>
+<p><strong>四个数据结构</strong>（记缩写就行）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>全称</th>
+<th>记什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SDT</strong></td>
+<td>系统设备表</td>
+<td>全系统一张，记录所有设备</td>
+</tr>
+<tr>
+<td><strong>DCT</strong></td>
+<td>设备控制表</td>
+<td>每个设备一张，记录设备状态、指向 COCT</td>
+</tr>
+<tr>
+<td><strong>COCT</strong></td>
+<td>控制器控制表</td>
+<td>每个控制器一张</td>
+</tr>
+<tr>
+<td><strong>CHCT</strong></td>
+<td>通道控制表</td>
+<td>每个通道一张</td>
+</tr>
+</tbody>
+</table></div>
+<p>分配时自上而下：SDT → DCT → COCT → CHCT，四级都要成功才分配成功。</p>
+<p><strong>SPOOLing（假脱机）</strong>：</p>
+<ul>
+<li>用<strong>磁盘</strong>上的输入井/输出井模拟脱机输入输出；</li>
+<li>把<strong>独占设备</strong>（如打印机）改造成<strong>共享设备</strong>——多个进程的打印请求先排队存到磁盘，再由守护进程逐个真正打印；</li>
+<li>关键：<strong>用磁盘的高速弥补外设的低速</strong>。</li>
+</ul>
+<h2 id="s6">7.5 磁盘与磁盘调度</h2>
+<h3>磁盘访问时间</h3>
+<div class="formula">
+<p><span class="fx">Ta = 寻道时间 Ts + 旋转延迟 Tr + 传输时间 Tt</span>
+<span class="fx">平均旋转延迟 = 60 ÷ (2 × 转速 rpm) 秒</span></p>
+</div>
+<ul>
+<li><strong>寻道时间</strong>：磁头移动到目标磁道，<strong>最慢</strong>，是优化的重点；</li>
+<li><strong>旋转延迟</strong>：等到目标扇区转到磁头下，平均半圈；</li>
+<li><strong>传输时间</strong>：读写数据本身，通常最小。</li>
+</ul>
+<p>例：7200 rpm 的磁盘，转一圈 60/7200 = 8.33 ms，平均旋转延迟 = <strong>4.17 ms</strong>。</p>
+<h3>四种调度算法</h3>
+<p>设磁头当前在 <strong>53</strong> 号磁道，请求序列：<strong>98, 183, 37, 122, 14, 124, 65, 67</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>算法</th>
+<th>服务顺序</th>
+<th>总移动磁道数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FCFS</strong></td>
+<td>53→98→183→37→122→14→124→65→67</td>
+<td><strong>640</strong></td>
+</tr>
+<tr>
+<td><strong>SSTF</strong>（最短寻道优先）</td>
+<td>53→65→67→37→14→98→122→124→183</td>
+<td><strong>236</strong></td>
+</tr>
+<tr>
+<td><strong>SCAN</strong>（电梯，向大）</td>
+<td>53→65→67→98→122→124→183→199→37→14</td>
+<td><strong>331</strong></td>
+</tr>
+<tr>
+<td><strong>C-SCAN</strong></td>
+<td>53→65→67→98→122→124→183→199→0→14→37</td>
+<td><strong>382</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">各自的软肋</span></p>
+<ul>
+<li><strong>SSTF</strong> 平均寻道最短，但<strong>远端请求可能永远等不到</strong>（饥饿）；</li>
+<li><strong>SCAN</strong> 对两端磁道不公平（中间密、两头疏）；</li>
+<li><strong>C-SCAN</strong> 把回程变成"快速返回不服务"，让各磁道机会均等。</li>
+</ul>
+</div>
+<div class="callout callout-tip">
+<p><span class="callout-title">算总移动量的唯一方法</span></p>
+<p>把服务顺序写成一串，<strong>相邻两个相减取绝对值，再全部加起来</strong>。别心算，写在草稿纸上一行一个。</p>
+</div>
+<hr>
+<h2 id="s7">例题精讲</h2>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">教材例题 · 综合</span></div>
+<div class="exam-body">
+<p><strong>某磁盘转速 6000 rpm，平均寻道时间 8 ms，每道 100 个扇区，扇区大小 512B。读取一个 4KB 的文件需要多少时间？</strong></p>
+<ul>
+<li>4KB = 8 个扇区；</li>
+<li>旋转延迟 = 60 ÷ (2 × 6000) = <strong>5 ms</strong>；</li>
+<li>传输时间：转一圈 10 ms，100 个扇区 → 每扇区 0.1 ms，8 个扇区 = <strong>0.8 ms</strong>；</li>
+<li>总时间 = 8 + 5 + 0.8 = <strong>13.8 ms</strong>。</li>
+</ul>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">教材例题 · 综合</span></div>
+<div class="exam-body">
+<p><strong>T = 200 μs，M = 100 μs，C = 50 μs，比较单缓冲与双缓冲每块耗时。</strong></p>
+<ul>
+<li>单缓冲：max(50, 200) + 100 = <strong>300 μs</strong></li>
+<li>双缓冲：max(50 + 100, 200) = max(150, 200) = <strong>200 μs</strong></li>
+</ul>
+<p><strong>结论</strong>：此时 <code>T</code> 是瓶颈，双缓冲的价值在于<strong>让 CPU 彻底不用等设备</strong>——设备一填满另一块就能立刻开始下一块，每块正好等于设备时间 T。</p>
+</div>
+</div>
+<h2 id="s8">易错清单</h2>
+<div class="callout callout-warn">
+<p><span class="callout-title">八条</span></p>
+<ol>
+<li>认为 DMA 不需要中断 → 每块结束<strong>仍有一次中断</strong>。</li>
+<li>把"设备无关性"放到驱动层 → 在<strong>设备独立性软件层</strong>。</li>
+<li>单缓冲公式写成 max(C, T) + M + ... → 就是 <strong>max(C,T) + M</strong>。</li>
+<li>双缓冲公式写成 max(C, T) + M → 是 <strong>max(C+M, T)</strong>。</li>
+<li>认为双缓冲永远更快 → <code>T</code> 远大于 <code>C+M</code> 时两者相同。</li>
+<li>SPOOLing 说成"用内存模拟" → 用<strong>磁盘</strong>上的输入井/输出井。</li>
+<li>计算磁盘总移动量时忘了加上"到端点"的那一段（SCAN/C-SCAN）。</li>
+<li>认为 SSTF 最优 → 平均寻道最优，但会<strong>饥饿</strong>。</li>
+</ol>
+</div>
+<h2 id="s9">一分钟自测</h2>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 1：为什么通道方式能"解放"CPU？</span></p>
+<p>因为通道是一台<strong>专用的 I/O 处理器</strong>，能自己执行存在内存里的<strong>通道程序</strong>（一串 I/O 指令），独立完成一整组数据块的传输。CPU 只需发一条"启动通道"的指令，然后就可以去算别的东西，等通道全部完成后才收到一次中断。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 2：缓冲区为什么能"降低中断频率"？</span></p>
+<p>没有缓冲时，设备每送来一个字节就要打断 CPU 一次。有了缓冲区，设备先把数据攒满一整块（或攒到一定量）再通知 CPU，中断次数就从"每字节一次"降到"每块一次"，数量级下降。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 3：C-SCAN 为什么要"快速返回"？</span></p>
+<p>如果回程也服务请求，那么靠近起点的磁道会被服务两次（去一次、回一次），而靠近终点的磁道只服务一次，不公平。C-SCAN 让回程直接跳到起点（不服务），使所有磁道在一轮里机会均等，代价是多跑一段空程。</p>
+</div>
+<nav class="chapter-nav"><a class="prev" href="ch06.html"><span class="cn-label">← 上一章</span><span class="cn-title">06 虚拟存储器</span></a><a class="next" href="ch08.html"><span class="cn-label">下一章 →</span><span class="cn-title">08 文件系统</span></a></nav>
+
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>操作系统 · 期末讲义</strong>　依河南理工大学《操作系统》慕课与汤小丹《计算机操作系统》整理。</div>
+    <div class="footer-links">
+      <a href="index.html">课程总览</a>
+      <a href="bank.html">真题题库</a>
+      <a href="cheatsheet.html">计算速查</a>
+      <a href="../index.html">学科入口</a>
+    </div>
+  </footer>
+</div>
+
+<button class="back-top" id="back-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+
+<script src="assets/os.js"></script>
+</body>
+</html>

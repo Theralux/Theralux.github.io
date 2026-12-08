@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>08 文件系统 · 操作系统期末讲义</title>
+<meta name="description" content="逻辑/物理结构、FCB 与 inode、目录、文件共享">
+<meta name="theme-color" content="#0f201d">
+<script>
+(function(){try{var s=localStorage.getItem('os-book-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/os.css">
+</head>
+<body data-page="ch08">
+<div class="reading-bar"><span id="readbar"></span></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="7" y="9" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 32h12M20 27v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.5 14h6M11.5 18h10M11.5 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="16" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>操作系统 · 期末讲义</strong><small>OS FINAL REVIEW</small></span>
+    </a>
+    <button class="side-close" id="side-close" aria-label="关闭目录">✕</button>
+  </div>
+  <nav class="side-nav">
+      <div class="nav-label">复习路线</div>
+      <a class="nav-link" href="index.html"><span class="nav-num">00</span><span>课程总览</span></a>
+      <a class="nav-link" href="ch01.html"><span class="nav-num">01</span><span>操作系统引论</span></a>
+      <a class="nav-link" href="ch02.html"><span class="nav-num">02</span><span>进程的描述与控制</span></a>
+      <a class="nav-link" href="ch03.html"><span class="nav-num">03</span><span>处理机调度</span></a>
+      <a class="nav-link" href="ch04.html"><span class="nav-num">04</span><span>进程同步与死锁</span></a>
+      <a class="nav-link" href="ch05.html"><span class="nav-num">05</span><span>存储器管理</span></a>
+      <a class="nav-link" href="ch06.html"><span class="nav-num">06</span><span>虚拟存储器</span></a>
+      <a class="nav-link" href="ch07.html"><span class="nav-num">07</span><span>输入输出系统</span></a>
+      <a class="nav-link is-active" href="ch08.html"><span class="nav-num">08</span><span>文件系统</span></a>
+      <a class="nav-link" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
+      <div class="nav-label">工具</div>
+      <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
+      <div class="nav-label">本章目录</div>
+      <a class="nav-link toc-link" data-target="s1" href="#s1"><span class="nav-num">·</span><span>考点地图</span></a>
+      <a class="nav-link toc-link" data-target="s2" href="#s2"><span class="nav-num">·</span><span>8.1 文件是什么</span></a>
+      <a class="nav-link toc-link" data-target="s3" href="#s3"><span class="nav-num">·</span><span>8.2 逻辑结构：用户眼里长什么样</span></a>
+      <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>8.3 目录与 FCB</span></a>
+      <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>8.4 索引结点（inode）：UNIX 的关键设计</span></a>
+      <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>8.5 打开文件：到底做了什么</span></a>
+      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>8.6 文件共享</span></a>
+      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>8.7 文件保护</span></a>
+      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>8.8 文件系统的磁盘布局</span></a>
+      <a class="nav-link toc-link" data-target="s10" href="#s10"><span class="nav-num">·</span><span>真题精讲</span></a>
+      <a class="nav-link toc-link" data-target="s11" href="#s11"><span class="nav-num">·</span><span>易错清单</span></a>
+      <a class="nav-link toc-link" data-target="s12" href="#s12"><span class="nav-num">·</span><span>一分钟自测</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
+    <a class="side-link" href="../index.html">返回学科入口 <span>OPEN ↗</span></a>
+    <a class="side-link" href="../mysql/index.html">MySQL 复习 <span>OPEN ↗</span></a>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" id="menu-btn" aria-label="打开目录" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs">操作系统 · 期末讲义 <span>/</span> <strong class="crumb-tail">08 文件系统</strong></div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="bank.html">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>真题题库</span>
+      </a>
+      <button class="icon-btn" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="切换深色模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page prose">
+<div class="ch-head"><span class="kicker">Chapter 08　·　16 道真题</span></div>
+<h1>文件系统</h1>
+<blockquote>
+<p><strong>一句话抓手</strong>：文件系统解决"<strong>东西怎么存、怎么找</strong>"。<strong>怎么存</strong>是逻辑结构（用户视角）和物理结构（磁盘视角），<strong>怎么找</strong>是目录和 FCB。这一章概念多、计算少，但选择题密度极高。</p>
+</blockquote>
+<h2 id="s1">考点地图</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>常见考法</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文件的逻辑结构</td>
+<td>单选"哪种适合顺序访问"</td>
+<td>会对比</td>
+</tr>
+<tr>
+<td>FCB 里存什么</td>
+<td>单选"文件的访问信息存在哪"</td>
+<td>必背</td>
+</tr>
+<tr>
+<td>目录结构演进</td>
+<td>单选"哪级目录解决了重名"</td>
+<td>必背</td>
+</tr>
+<tr>
+<td><strong>索引结点 inode</strong></td>
+<td>单选"UNIX 索引结构放哪"</td>
+<td><strong>必背</strong></td>
+</tr>
+<tr>
+<td>打开文件做了什么</td>
+<td>单选、综合题</td>
+<td><strong>必须说清</strong></td>
+</tr>
+<tr>
+<td>当前目录的作用</td>
+<td>单选"为什么要设当前目录"</td>
+<td>必背</td>
+</tr>
+<tr>
+<td>文件共享</td>
+<td>单选硬链接/软链接</td>
+<td>理解</td>
+</tr>
+<tr>
+<td>文件保护</td>
+<td>单选权限模型</td>
+<td>理解</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s2">8.1 文件是什么</h2>
+<p><strong>文件</strong>是具有文件名的一组相关信息的集合。它有：</p>
+<ul>
+<li><strong>属性</strong>：名字、标识符、类型、位置、大小、保护信息、时间戳；</li>
+<li><strong>基本操作</strong>：创建、删除、打开、关闭、读、写、定位。</li>
+</ul>
+<p><strong>文件系统</strong>则是操作系统里负责管理文件的那部分：组织、存取、保护、共享。</p>
+<h2 id="s3">8.2 逻辑结构：用户眼里长什么样</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>结构</th>
+<th>说明</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>无结构（流式文件）</strong></td>
+<td>就是一堆字节，没有记录概念</td>
+<td>源程序、可执行文件、文本</td>
+</tr>
+<tr>
+<td><strong>顺序文件</strong></td>
+<td>记录定长或变长，按序排列</td>
+<td><strong>顺序访问</strong>快，随机访问差</td>
+</tr>
+<tr>
+<td><strong>索引文件</strong></td>
+<td>为变长记录建索引表</td>
+<td>支持<strong>随机访问</strong>，索引本身有开销</td>
+</tr>
+<tr>
+<td><strong>索引顺序文件</strong></td>
+<td>分组建索引 + 组内顺序</td>
+<td>折中，既省索引空间又支持随机</td>
+</tr>
+<tr>
+<td><strong>直接文件 / 散列文件</strong></td>
+<td>由关键字直接算出地址</td>
+<td>查找极快，但难顺序遍历</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">一句话</span></p>
+<p><strong>无结构文件是"流"，有结构文件是"记录的集合"。</strong> 数据库文件是典型的索引顺序结构。</p>
+</div>
+<h2 id="s4">8.3 目录与 FCB</h2>
+<p><strong>目录</strong>本质是一张表，每个<strong>目录项</strong>就是一个 <strong>FCB（文件控制块）</strong>。</p>
+<p><strong>FCB 里存什么</strong>：</p>
+<ul>
+<li>文件名、类型、大小；</li>
+<li>物理位置（起始块号、块数，或索引表指针）；</li>
+<li>存取控制信息（权限）；</li>
+<li>使用信息（创建时间、最后修改时间、当前打开数）。</li>
+</ul>
+<div class="callout callout-key">
+<p><span class="callout-title">真题原话</span></p>
+<p>"文件系统中，文件的<strong>访问信息</strong>存储的合理位置是——<strong>文件控制块（FCB）</strong>。"</p>
+</div>
+<h3>目录结构的演进</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>结构</th>
+<th>解决的问题</th>
+<th>遗留问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>单级目录</strong></td>
+<td>最简单</td>
+<td><strong>不能重名</strong>、文件多时检索极慢</td>
+</tr>
+<tr>
+<td><strong>两级目录</strong></td>
+<td>每个用户一个目录，<strong>解决重名</strong></td>
+<td>同一用户内部仍不能重名，不能分类</td>
+</tr>
+<tr>
+<td><strong>树形目录</strong></td>
+<td>可以分类、层次清晰</td>
+<td>不便于<strong>共享</strong></td>
+</tr>
+<tr>
+<td><strong>图形目录（DAG）</strong></td>
+<td>允许一个文件被多个目录项指向，<strong>解决共享</strong></td>
+<td>删除时要处理引用计数</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>路径</strong>：</p>
+<ul>
+<li><strong>绝对路径</strong>：从<strong>根目录</strong>开始；</li>
+<li><strong>相对路径</strong>：从<strong>当前目录</strong>开始。</li>
+</ul>
+<div class="callout callout-key">
+<p><span class="callout-title">为什么要设"当前目录"</span></p>
+<p>真题原话："设置当前工作目录的主要目的是——<strong>加快文件检索速度</strong>。"
+因为检索时不用每次都从根目录一层层往下走，直接从当前目录开始找，少读若干次磁盘目录块。</p>
+</div>
+<h2 id="s5">8.4 索引结点（inode）：UNIX 的关键设计</h2>
+<p><strong>问题</strong>：传统 FCB 很大（含权限、时间、地址等），而目录检索时<strong>只需要文件名</strong>。目录项里塞一个大 FCB，一个盘块装不下几个，检索时要读很多盘块。</p>
+<p><strong>解决办法</strong>：把文件名和文件的描述信息<strong>分开</strong>。</p>
+<ul>
+<li><strong>目录项</strong>只留两样：<strong>文件名 + inode 号</strong>（很小）；</li>
+<li><strong>索引结点（inode）</strong> 存放全部描述信息（权限、大小、时间、地址表），单独占用磁盘块。</li>
+</ul>
+<p>这样目录项变小 → 一个盘块能装的目录项变多 → 检索一个文件<strong>读的盘块数变少</strong>。</p>
+<div class="callout callout-key">
+<p><span class="callout-title">真题原话</span></p>
+<p>"UNIX 操作系统中，文件的<strong>索引结构</strong>放在——<strong>索引节点（inode）</strong>。"
+"UNIX 操作系统中，输入/输出设备视为——<strong>特殊文件</strong>。"（一切皆文件）</p>
+</div>
+<h2 id="s6">8.5 打开文件：到底做了什么</h2>
+<div class="callout callout-warn">
+<p><span class="callout-title">高频考点</span></p>
+<p><strong>打开文件不是"把文件内容读进内存"，而是"把文件的目录项（FCB）复制到内存"。</strong></p>
+</div>
+<p>具体流程：</p>
+<ol>
+<li>按路径逐级检索目录，找到目标文件的 FCB；</li>
+<li>把 FCB <strong>复制到内存的"打开文件表"</strong>中；</li>
+<li>在<strong>进程的文件描述符表</strong>里登记一个表项，指向打开文件表的条目；</li>
+<li>返回<strong>文件描述符（fd）</strong>给用户。</li>
+</ol>
+<p>之后所有 <code>read/write</code> 都用 fd，<strong>不再需要按名字检索目录</strong>——这就是"打开"的意义：<strong>用一次检索换来后续 N 次高速访问</strong>。</p>
+<p><strong>系统打开文件表 vs 进程打开文件表</strong>：前者全系统一张（含文件偏移量、打开计数），后者每进程一张（只存 fd → 系统表项的指针）。</p>
+<p><strong>关闭文件</strong>：删掉进程表项、系统表项计数减一，必要时写回修改。</p>
+<div class="callout callout-tip">
+<p><span class="callout-title">为什么"打开"之后还要"关闭"</span></p>
+<p>因为打开文件表是有限资源。不关闭会耗尽表项，最终无法再打开任何文件（这就是"文件句柄泄漏"）。</p>
+</div>
+<h2 id="s7">8.6 文件共享</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>做法</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>硬链接（基于索引结点）</strong></td>
+<td>多个目录项指向<strong>同一个 inode</strong>，inode 里有<strong>引用计数</strong></td>
+<td>共享同一个文件实体；删一个只是计数减一，减到 0 才真删</td>
+</tr>
+<tr>
+<td><strong>软链接（符号链接）</strong></td>
+<td>新建一个文件，内容是<strong>目标文件的路径</strong></td>
+<td>可以跨文件系统；目标删了就成了"死链接"</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s8">8.7 文件保护</h2>
+<ul>
+<li><strong>口令</strong>：每个文件一个密码，简单但容易泄露；</li>
+<li><strong>加密</strong>：文件内容加密，代价大；</li>
+<li><strong>访问控制</strong>：按用户分类（<strong>属主 / 同组 / 其他</strong>）分别给 <strong>读 / 写 / 执行</strong> 权限，就是 <code>rwxr-xr--</code> 那套；更细的用<strong>访问控制表（ACL）</strong>逐个用户授权。</li>
+</ul>
+<h2 id="s9">8.8 文件系统的磁盘布局</h2>
+<p>一块磁盘（或分区）大致分成：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>引导块</td>
+<td>启动代码（有的话）</td>
+</tr>
+<tr>
+<td><strong>超级块</strong></td>
+<td>整个文件系统的元信息：块数、空闲块数、inode 数、空闲 inode 数</td>
+</tr>
+<tr>
+<td><strong>inode 区</strong></td>
+<td>所有 inode 排成数组，<strong>inode 号就是下标</strong></td>
+</tr>
+<tr>
+<td>数据区</td>
+<td>文件数据块 + 目录块</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="s10">真题精讲</h2>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>打开文件操作的主要工作是（ ）</strong>
+A. 把指定文件复制到内存指定区域
+B. 把指定文件的目录复制到内存指定区域
+C. 在指定文件所在的存储介质上找到指定文件的目录
+D. 在内存寻找指定的目录</p>
+<p><strong>答案：B。</strong>
+<strong>思路</strong>：A 是"读文件内容"，错；C 只是检索（是打开的前半段）；D 是找内存里的目录（还没打开哪来的内存目录）。打开的本质是<strong>把 FCB 从磁盘搬进内存的打开文件表</strong>。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>UNIX 操作系统中，文件的索引结构放在（ ）</strong>
+A. 超级块　B. 索引节点　C. 目录项　D. 空闲块</p>
+<p><strong>答案：B。</strong>
+<strong>思路</strong>：UNIX 把文件描述信息（含地址索引表）全放进 <strong>inode</strong>，目录项里只留"文件名 + inode 号"。超级块管全局空闲信息，空闲块是没被占用的数据块。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>设置当前工作目录的主要目的是（ ）</strong>
+A. 加快文件检索速度　B. 加快文件读写速度　C. 节省外存空间　D. 节省内存空间</p>
+<p><strong>答案：A。</strong>
+<strong>思路</strong>：当前目录让相对路径变短，检索时少走几层目录、少读几个目录块，所以快的是<strong>检索</strong>。读写速度由磁盘和缓存决定，与目录无关；目录结构本身反而<strong>多占</strong>一点空间。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>若一个用户进程通过 read 系统调用读取一个磁盘文件中的数据，则下列叙述正确的是（ ）</strong>
+Ⅰ. 若该文件的数据不在内存，则该进程进入睡眠等待状态
+Ⅱ. 请求 read 系统调用会导致 CPU 从用户态切换到核心态
+Ⅲ. read 系统调用的参数应包括文件的名称</p>
+<p>A. Ⅰ、Ⅲ　B. Ⅰ、Ⅱ　C. Ⅱ、Ⅲ　D. Ⅰ、Ⅱ、Ⅲ</p>
+<p><strong>答案：B。</strong>
+<strong>思路</strong>：Ⅰ 对——缺页要把进程阻塞，等磁盘；Ⅱ 对——系统调用必然陷入核心态；Ⅲ 错——read 用的是<strong>文件描述符 fd</strong>，不是文件名（文件名只在 open 时用一次）。这正是"打开文件"的价值所在。</p>
+</div>
+</div>
+<h2 id="s11">易错清单</h2>
+<div class="callout callout-warn">
+<p><span class="callout-title">八条</span></p>
+<ol>
+<li>认为"打开文件"是把内容读进内存 → 是<strong>把 FCB 复制到内存</strong>。</li>
+<li>认为 read 的参数是文件名 → 是 <strong>fd</strong>。</li>
+<li>认为两级目录解决了共享 → 解决的是<strong>重名</strong>，共享靠<strong>图形目录/链接</strong>。</li>
+<li>认为树形目录便于共享 → 树形<strong>不便于</strong>共享。</li>
+<li>认为索引结点是"索引文件的索引表" → 它是<strong>文件的描述信息块</strong>，和索引文件不是一回事。</li>
+<li>认为相对路径从根目录开始 → 从<strong>当前目录</strong>开始。</li>
+<li>认为硬链接删掉源文件就失效 → 有<strong>引用计数</strong>，减到 0 才真删。</li>
+<li>认为目录项越大越好 → 目录项越小，一个盘块装得越多，<strong>检索越快</strong>。</li>
+</ol>
+</div>
+<h2 id="s12">一分钟自测</h2>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 1：为什么把 FCB 拆成"目录项 + inode"能加速检索？</span></p>
+<p>检索时只需要比较文件名。目录项变小（只剩名字 + 4B 的 inode 号），一个 1KB 盘块能装 100 多个目录项；如果塞完整 FCB（假设 64B），一个盘块只装 16 个。同样是找 3200 个文件中的一个，前者读的盘块数少得多。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 2：硬链接和软链接，哪个更"脆"？</span></p>
+<p>软链接更脆。它只是一个存着路径的小文件，目标被删或被移动，它就变成死链接。硬链接直接指向 inode，只要还有一个目录项指向它，文件实体就活着。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 3：超级块为什么必须常驻内存？</span></p>
+<p>因为文件系统运行时要<strong>频繁</strong>用到它：分配/回收数据块要看空闲块数，创建文件要看空闲 inode 数。每次操作都读盘会把系统拖垮，所以超级块在挂载时读入内存，并定期/同步写回磁盘。</p>
+</div>
+<nav class="chapter-nav"><a class="prev" href="ch07.html"><span class="cn-label">← 上一章</span><span class="cn-title">07 输入输出系统</span></a><a class="next" href="ch09.html"><span class="cn-label">下一章 →</span><span class="cn-title">09 磁盘存储器管理</span></a></nav>
+
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>操作系统 · 期末讲义</strong>　依河南理工大学《操作系统》慕课与汤小丹《计算机操作系统》整理。</div>
+    <div class="footer-links">
+      <a href="index.html">课程总览</a>
+      <a href="bank.html">真题题库</a>
+      <a href="cheatsheet.html">计算速查</a>
+      <a href="../index.html">学科入口</a>
+    </div>
+  </footer>
+</div>
+
+<button class="back-top" id="back-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+
+<script src="assets/os.js"></script>
+</body>
+</html>

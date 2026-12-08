@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 操作系统引论 · 操作系统期末讲义</title>
+<meta name="description" content="多道批处理、分时、实时；四大特征；双态与系统调用">
+<meta name="theme-color" content="#0f201d">
+<script>
+(function(){try{var s=localStorage.getItem('os-book-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/os.css">
+</head>
+<body data-page="ch01">
+<div class="reading-bar"><span id="readbar"></span></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="7" y="9" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 32h12M20 27v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.5 14h6M11.5 18h10M11.5 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="16" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>操作系统 · 期末讲义</strong><small>OS FINAL REVIEW</small></span>
+    </a>
+    <button class="side-close" id="side-close" aria-label="关闭目录">✕</button>
+  </div>
+  <nav class="side-nav">
+      <div class="nav-label">复习路线</div>
+      <a class="nav-link" href="index.html"><span class="nav-num">00</span><span>课程总览</span></a>
+      <a class="nav-link is-active" href="ch01.html"><span class="nav-num">01</span><span>操作系统引论</span></a>
+      <a class="nav-link" href="ch02.html"><span class="nav-num">02</span><span>进程的描述与控制</span></a>
+      <a class="nav-link" href="ch03.html"><span class="nav-num">03</span><span>处理机调度</span></a>
+      <a class="nav-link" href="ch04.html"><span class="nav-num">04</span><span>进程同步与死锁</span></a>
+      <a class="nav-link" href="ch05.html"><span class="nav-num">05</span><span>存储器管理</span></a>
+      <a class="nav-link" href="ch06.html"><span class="nav-num">06</span><span>虚拟存储器</span></a>
+      <a class="nav-link" href="ch07.html"><span class="nav-num">07</span><span>输入输出系统</span></a>
+      <a class="nav-link" href="ch08.html"><span class="nav-num">08</span><span>文件系统</span></a>
+      <a class="nav-link" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
+      <div class="nav-label">工具</div>
+      <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
+      <div class="nav-label">本章目录</div>
+      <a class="nav-link toc-link" data-target="s1" href="#s1"><span class="nav-num">·</span><span>考点地图</span></a>
+      <a class="nav-link toc-link" data-target="s2" href="#s2"><span class="nav-num">·</span><span>1.1 操作系统到底在管什么</span></a>
+      <a class="nav-link toc-link" data-target="s3" href="#s3"><span class="nav-num">·</span><span>1.2 五个阶段，一张表背完</span></a>
+      <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>1.3 四大特征：并发、共享、虚拟、异步</span></a>
+      <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>1.4 双态、特权指令、系统调用、原语</span></a>
+      <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>1.5 内核结构：大内核 vs 微内核</span></a>
+      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>真题精讲</span></a>
+      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>易错清单</span></a>
+      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>一分钟自测</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
+    <a class="side-link" href="../index.html">返回学科入口 <span>OPEN ↗</span></a>
+    <a class="side-link" href="../mysql/index.html">MySQL 复习 <span>OPEN ↗</span></a>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" id="menu-btn" aria-label="打开目录" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs">操作系统 · 期末讲义 <span>/</span> <strong class="crumb-tail">01 操作系统引论</strong></div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="bank.html">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>真题题库</span>
+      </a>
+      <button class="icon-btn" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="切换深色模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page prose">
+<div class="ch-head"><span class="kicker">Chapter 01　·　22 道真题</span></div>
+<h1>操作系统引论</h1>
+<blockquote>
+<p><strong>一句话抓手</strong>：整个第一章就在回答三个问题——操作系统<strong>是什么</strong>（资源管理者 + 用户接口）、<strong>发展成了什么样</strong>（手工 → 单道 → 多道 → 分时 → 实时）、<strong>靠什么特征立足</strong>（并发、共享、虚拟、异步）。考试里几乎全是"与 X 相比，Y 有什么不同"的对比题。</p>
+</blockquote>
+<h2 id="s1">考点地图</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>常见考法</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>三类系统的差别</td>
+<td>单选"与多道批处理相比，分时系统……"</td>
+<td>必须背成表</td>
+</tr>
+<tr>
+<td>四大基本特征</td>
+<td>单选"两个最基本的特征"、判断</td>
+<td>必须背</td>
+</tr>
+<tr>
+<td>并发与并行</td>
+<td>判断题反复考</td>
+<td>必须分清</td>
+</tr>
+<tr>
+<td>共享的两种方式</td>
+<td>判断"打印机/内存是否可同时共享"</td>
+<td>会举例</td>
+</tr>
+<tr>
+<td>双态与特权指令</td>
+<td>判断"某些特权指令可在目态执行"</td>
+<td>必须清楚</td>
+</tr>
+<tr>
+<td>系统调用 / 原语 / 中断</td>
+<td>单选、判断</td>
+<td>理解</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s2">1.1 操作系统到底在管什么</h2>
+<p>把计算机想成一家<strong>饭店</strong>：</p>
+<ul>
+<li><strong>硬件</strong>是厨房、灶台、餐桌（CPU、内存、硬盘、打印机）；</li>
+<li><strong>应用程序</strong>是客人点的菜；</li>
+<li><strong>操作系统</strong>是<strong>大堂经理</strong>——它不炒菜，但它决定谁先用灶台、哪桌先上菜、出了事谁负责。</li>
+</ul>
+<p>所以操作系统的定义可以拆成两句话：</p>
+<ol>
+<li><strong>资源管理者</strong>：管理处理机、存储器、I/O 设备和文件这四类资源；</li>
+<li><strong>用户与硬件的桥梁</strong>：向上提供命令接口、程序接口（系统调用）和图形界面，向下把硬件的丑陋细节藏起来。</li>
+</ol>
+<div class="callout callout-key">
+<p><span class="callout-title">四大管理功能</span></p>
+<p>处理机管理、存储器管理、设备管理、文件管理。<strong>没有</strong>"文件版本管理""编译管理"这种选项——真题里就爱用这种编出来的干扰项。</p>
+</div>
+<h2 id="s3">1.2 五个阶段，一张表背完</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>一句话概括</th>
+<th>最大优点</th>
+<th>最大缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手工操作</td>
+<td>人插纸带，独占机器</td>
+<td>—</td>
+<td>人机速度严重不匹配</td>
+</tr>
+<tr>
+<td>单道批处理</td>
+<td>内存里<strong>只放一道</strong>作业，自动成批跑</td>
+<td>解决了人机矛盾，作业自动过渡</td>
+<td>内存浪费、CPU 等 I/O、<strong>无交互</strong></td>
+</tr>
+<tr>
+<td>多道批处理</td>
+<td>内存里<strong>同时放多道</strong>作业，交替执行</td>
+<td><strong>资源利用率高、吞吐量大</strong></td>
+<td><strong>无交互</strong>、平均周转时间长</td>
+</tr>
+<tr>
+<td>分时系统</td>
+<td>时间片轮转，多个终端各玩各的</td>
+<td><strong>交互性</strong>、多路性、独立性、及时性</td>
+<td>不适合硬实时</td>
+</tr>
+<tr>
+<td>实时系统</td>
+<td>必须在<strong>截止时间</strong>内响应</td>
+<td><strong>及时性 + 可靠性</strong></td>
+<td>吞吐量低、资源利用率不高</td>
+</tr>
+</tbody>
+</table></div>
+<p>几个必须记住的细节：</p>
+<ul>
+<li><strong>多道批处理的两个"硬伤"</strong>：没有交互能力、平均周转时间长。真题里"资源利用率提高""吞吐量增大"都是它的优点，"具备了交互能力"是<strong>错</strong>的。</li>
+<li><strong>分时系统的四个特点</strong>：多路性、独立性、及时性、交互性。它把 CPU 的时间切片分给多个用户，所以"与多道批处理相比，最突出的变化是<strong>具备了交互性</strong>"。</li>
+<li><strong>实时系统与分时系统的区别</strong>：两者都要求"快"，但实时系统要求的是<strong>在明确的截止时间内</strong>完成，<strong>及时性要求更强</strong>、<strong>可靠性要求更高</strong>；分时系统只要求"用户感觉不到等待"。</li>
+<li><strong>脱机输入/输出</strong>：输入输出由<strong>外围机</strong>控制完成，主机只负责计算。真题原话："脱机输入输出方式是在外围机的控制之下完成输入输出的"——这句是对的；说"在主机控制之下"就是错的。</li>
+</ul>
+<div class="callout callout-tip">
+<p><span class="callout-title">为什么"多道"能提高利用率</span></p>
+<p>一道程序在等 I/O 时 CPU 闲着，多道程序就让另一道上去算。<strong>CPU 和 I/O 设备并行工作</strong>，这就是多道程序设计最核心的收益。所以"资源利用率提高"和"吞吐量增大"是一回事的两种说法。</p>
+</div>
+<h2 id="s4">1.3 四大特征：并发、共享、虚拟、异步</h2>
+<p>这四个词是第一章的"心脏"，判断、单选年年出。</p>
+<h3>并发与共享：一对孪生兄弟</h3>
+<ul>
+<li><strong>并发（concurrency）</strong>：两个或多个事件在<strong>同一时间间隔内</strong>发生。宏观上"同时"，微观上"交替"。</li>
+<li><strong>并行（parallel）</strong>：两个或多个事件在<strong>同一时刻</strong>发生。<strong>并行一定需要多处理机</strong>，并发在单 CPU 上就能做到。</li>
+</ul>
+<div class="callout callout-warn">
+<p><span class="callout-title">最容易错的一句话</span></p>
+<p>"并发执行需要多处理机支持，并行执行不需要多处理机支持"——<strong>完全反了</strong>。正确说法是：<strong>并行需要多处理机，并发不需要</strong>。</p>
+</div>
+<ul>
+<li><strong>共享（sharing）</strong>：系统中的资源可供内存中多个并发执行的进程共同使用。分两种：</li>
+<li><strong>互斥共享</strong>：一段时间内只允许一个进程访问。典型：<strong>打印机、磁带机、临界资源</strong>。</li>
+<li><strong>同时共享</strong>：一段时间内允许多个进程"同时"访问（微观上仍是交替）。典型：<strong>磁盘、可重入代码</strong>。</li>
+</ul>
+<div class="callout callout-key">
+<p><span class="callout-title">结论</span></p>
+<p><strong>并发和共享是操作系统两个最基本的特征</strong>，二者互为存在条件：没有并发就谈不上共享，没有共享并发也无法进行。所以真题问"两个最基本的特征"，答案一定是"并发和共享"。</p>
+</div>
+<h3>虚拟与异步</h3>
+<ul>
+<li><strong>虚拟</strong>：把一个物理实体变成若干个逻辑实体。两种实现：</li>
+<li><strong>时分复用</strong>：如 CPU 分时——一个 CPU 虚拟成多个"虚拟处理器"；</li>
+<li><strong>空分复用</strong>：如虚拟存储器——一块内存虚拟成更大的地址空间。</li>
+<li>记忆口诀：<strong>虚拟技术靠"资源复用"实现</strong>（真题判断：正确）。</li>
+<li><strong>异步</strong>：进程以不可预知的速度向前推进，"走走停停"。原因是资源有限、进程竞争。</li>
+</ul>
+<h2 id="s5">1.4 双态、特权指令、系统调用、原语</h2>
+<p>这一节是"程序怎么和操作系统打交道"的规矩。</p>
+<h3>两种执行状态</h3>
+<p>CPU 有两种状态：<strong>核心态（系统态、管态）</strong> 和 <strong>用户态（目态）</strong>。</p>
+<ul>
+<li>核心态：可以执行<strong>全部指令</strong>，访问<strong>所有</strong>内存空间和硬件；</li>
+<li>用户态：只能执行<strong>非特权指令</strong>，只能访问<strong>自己的</strong>地址空间。</li>
+</ul>
+<p><strong>特权指令</strong>（如启动 I/O、置中断屏蔽字、修改页表基址、停机）<strong>只能在核心态执行</strong>。所以"某些特权指令可以在目态下执行"是<strong>错</strong>的。</p>
+<div class="callout callout-key">
+<p><span class="callout-title">状态切换的唯一通道</span></p>
+<p>用户态 → 核心态：<strong>只能通过中断/异常/陷入（trap）</strong>，也就是系统调用。核心态 → 用户态：执行一条修改 PSW 的特权指令即可。</p>
+</div>
+<h3>系统调用</h3>
+<p>系统调用是<strong>操作系统提供给应用程序的接口</strong>，是用户程序<strong>唯一</strong>能进入内核的入口。它运行在<strong>核心态</strong>。</p>
+<p>典型系统调用：文件操作（open/read/write）、进程控制（fork/exec/wait）、设备管理、内存分配。</p>
+<h3>原语</h3>
+<p><strong>原语（primitive）</strong> 是由若干条指令组成的、<strong>不可被中断</strong>的原子操作。</p>
+<p>三个特征必须背下来：</p>
+<ol>
+<li><strong>常驻内存</strong>；</li>
+<li>在<strong>系统态（核心态）</strong> 执行；</li>
+<li>执行过程<strong>不允许被中断</strong>。</li>
+</ol>
+<div class="callout callout-warn">
+<p><span class="callout-title">原语的判断陷阱</span></p>
+<p>"原语在一般情况下不允许被中断，但是紧急情况除外"——这是<strong>对</strong>的（真题答案就是正确）。精确表述是：原语执行期间<strong>屏蔽中断</strong>，但<strong>优先级更高的紧急中断</strong>仍可打断。另一种常见错法是"原语执行过程中，有高级别中断出现时，应暂停原语执行"，这就<strong>错</strong>了——原语的定义就是不可中断。</p>
+</div>
+<h3>中断</h3>
+<p>中断是操作系统<strong>一切活动的驱动力</strong>：没有中断，CPU 只能一条道跑到黑，谈不上并发。</p>
+<ul>
+<li><strong>中断</strong>（外中断）：来自 CPU 外部，如 I/O 完成、时钟、键盘；<strong>异步</strong>；</li>
+<li><strong>异常</strong>（内中断）：来自 CPU 内部，如缺页、除零、越界、系统调用陷入；<strong>同步</strong>。</li>
+</ul>
+<h2 id="s6">1.5 内核结构：大内核 vs 微内核</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>大内核（单体内核）</th>
+<th>微内核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>做法</td>
+<td>所有 OS 功能都放内核</td>
+<td>内核只留<strong>最基本</strong>功能（进程通信、低级调度、中断处理）</td>
+</tr>
+<tr>
+<td>优点</td>
+<td><strong>性能高</strong>（调用不跨态）</td>
+<td><strong>可靠性、可扩展性、可移植性好</strong></td>
+</tr>
+<tr>
+<td>缺点</td>
+<td>庞大、难维护、一处崩溃全崩</td>
+<td><strong>性能差</strong>（频繁跨态切换、消息传递开销）</td>
+</tr>
+</tbody>
+</table></div>
+<p>记忆口诀：<strong>微内核把功能"搬出去"，换来了稳，丢掉了快。</strong></p>
+<hr>
+<h2 id="s7">真题精讲</h2>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>操作系统两个最基本的特征是（ ）</strong>
+A. 共享和虚拟　B. 虚拟和异步　C. 并发和共享　D. 并发和虚拟</p>
+<p><strong>答案：C。</strong>
+<strong>思路</strong>：四个特征里，并发和共享互为存在条件，是"最基本"的；虚拟和异步是派生的。凡看到"最基本"，就找并发 + 共享。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
+<div class="exam-body">
+<p><strong>与多道批处理系统相比，分时系统（ ）</strong>
+A. 提高了资源利用率　B. 独立性变差　C. 具备了交互性　D. 支持多用户</p>
+<p><strong>答案：C。</strong>
+<strong>思路</strong>：多道批处理最大的毛病就是<strong>没有交互</strong>，分时系统正是为解决这一点而生，所以"具备了交互性"是最本质的区别。A 项资源利用率其实<strong>下降</strong>（时间片切换有开销）；B 项独立性是<strong>变好</strong>；D 项多用户不是分时的独有特征。</p>
+</div>
+</div>
+<div class="exam">
+<div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 判断</span></div>
+<div class="exam-body">
+<p><strong>CPU 处于系统态时，执行的代码可以访问所有内存空间；而 CPU 在用户态时，执行的代码只能访问指定的内存区域。（ ）</strong></p>
+<p><strong>答案：正确。</strong>
+<strong>思路</strong>：这就是双态的本质区别——不是"能不能执行某条指令"这么简单，还包括<strong>内存访问范围</strong>的不同。核心态可以访问整个地址空间（包括内核空间），用户态只能访问自己的用户空间。</p>
+</div>
+</div>
+<h2 id="s8">易错清单</h2>
+<div class="callout callout-warn">
+<p><span class="callout-title">十条必踩的坑</span></p>
+<ol>
+<li>把"并发"和"并行"混为一谈 → 并行要<strong>多处理机</strong>。</li>
+<li>认为"分时系统资源利用率比多道批处理高" → 恰恰<strong>更低</strong>（切换有开销）。</li>
+<li>认为"实时系统不需要多用户" → 实时系统也可以多路。</li>
+<li>把"文件版本管理"当成 OS 功能 → OS 只管<strong>处理机、存储器、设备、文件</strong>四大类。</li>
+<li>认为"特权指令可以在目态执行" → <strong>绝对不行</strong>。</li>
+<li>认为"原语可以被高级别中断打断" → 原语<strong>不可中断</strong>。</li>
+<li>认为"单道批处理中 CPU 与 I/O 并行" → 单道是<strong>串行</strong>的，CPU 等 I/O 时只能空转。</li>
+<li>把"脱机 I/O"说成主机控制 → 是<strong>外围机</strong>控制。</li>
+<li>认为"内存是可同时共享的硬件资源" → 内存单元同一时刻只能给一个进程，属<strong>互斥共享</strong>。</li>
+<li>认为"虚拟技术靠硬件堆出来" → 靠<strong>资源复用</strong>（时分复用 + 空分复用）。</li>
+</ol>
+</div>
+<h2 id="s9">一分钟自测</h2>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 1：为什么说"没有并发就没有共享"？</span></p>
+<p>因为共享的前提是"内存中有多个进程同时在活动"。如果系统只能一道一道地跑程序（单道），某个资源在一段时间内只被一个程序用，就谈不上"多个进程共同使用"。反过来，没有共享机制（比如互斥锁），并发进程会互相破坏，并发也无法正确进行。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 2：系统调用和普通函数调用，差在哪？</span></p>
+<p>差在<strong>状态切换</strong>。普通函数调用在同一个态内跳转；系统调用要<strong>从用户态陷入核心态</strong>，由内核代劳，完成后返回用户态。所以系统调用开销大，能少用就少用（这也是"减少系统调用次数"成为优化手段的原因）。</p>
+</div>
+<div class="callout callout-details">
+<p><span class="callout-title">自测 3：微内核"性能差"，差在哪里？</span></p>
+<p>差在<strong>通信开销</strong>。大内核里，一个功能调用就是一次函数调用；微内核里，功能被搬到用户态，服务之间要靠<strong>消息传递</strong>，每次都要跨态、跨地址空间，甚至多次拷贝。</p>
+</div>
+<nav class="chapter-nav"><a class="prev" href="index.html"><span class="cn-label">← 返回</span><span class="cn-title">课程总览</span></a><a class="next" href="ch02.html"><span class="cn-label">下一章 →</span><span class="cn-title">02 进程的描述与控制</span></a></nav>
+
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>操作系统 · 期末讲义</strong>　依河南理工大学《操作系统》慕课与汤小丹《计算机操作系统》整理。</div>
+    <div class="footer-links">
+      <a href="index.html">课程总览</a>
+      <a href="bank.html">真题题库</a>
+      <a href="cheatsheet.html">计算速查</a>
+      <a href="../index.html">学科入口</a>
+    </div>
+  </footer>
+</div>
+
+<button class="back-top" id="back-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+
+<script src="assets/os.js"></script>
+</body>
+</html>
