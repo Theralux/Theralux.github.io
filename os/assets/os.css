@@ -566,3 +566,35 @@ details.dati:hover > summary { background: var(--surface2); }
 .dati-body > *:first-child { margin-top: 0; }
 .dati-body > *:last-child { margin-bottom: 0; }
 .dati-body table { font-size: 12.5px; }
+
+/* ---------- 试卷版式 ---------- */
+.paper {
+  margin: 18px 0 30px; padding: 32px 36px 36px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--surface); box-shadow: var(--shadow);
+  font-family: var(--serif); font-size: 15px; line-height: 1.95; color: var(--ink);
+}
+.paper-head { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 2px solid var(--ink); text-align: center; }
+.paper-school { color: var(--ink2); font-size: 14px; letter-spacing: .05em; }
+.paper-title { margin-top: 6px; font-size: 22px; font-weight: 700; letter-spacing: .04em; }
+.paper-meta {
+  display: flex; flex-wrap: wrap; gap: 6px 26px; justify-content: center;
+  padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+  color: var(--ink2); font-family: var(--sans); font-size: 12.5px;
+}
+.paper-meta b { color: var(--ink); font-weight: 600; }
+.paper h3 {
+  margin: 26px 0 12px; padding: 0; border-left: 0; font-family: var(--serif);
+  font-size: 17px; font-weight: 700; color: var(--ink);
+}
+.paper h4 { margin: 20px 0 9px; font-family: var(--serif); font-size: 15.5px; font-weight: 700; color: var(--ink); }
+.paper p { margin: 0 0 10px; }
+.paper ol, .paper ul { margin: 0 0 12px; padding-left: 24px; }
+.paper li { margin: 5px 0; }
+.paper li::marker { color: var(--ink); }
+.paper blockquote {
+  margin: 0 0 14px; padding: 10px 14px; border-left: 3px solid var(--teal);
+  border-radius: 0 6px 6px 0; background: var(--wash); font-size: 14px; color: var(--ink2);
+}
+.paper strong { color: var(--ink); }
+@media (max-width: 640px) { .paper { padding: 20px 16px 24px; font-size: 14px; } .paper-title { font-size: 18px; } }
+@media print { .paper { box-shadow: none; border-color: #ccc; break-inside: auto; } }
