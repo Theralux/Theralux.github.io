@@ -1,7 +1,7 @@
 <section class="hero">
   <span class="kicker">Operating Systems · 期末复习</span>
   <h1>把操作系统的考点<br><em>串成一条线。</em></h1>
-  <p>按河南理工大学《操作系统》期末复习纲要的九个专题重排：每个考点先讲人话，再给计算模板，最后拿慕课单元测验的原题练手。配套 108 道真题与 20 个计算模板，够你把 90 分综合题一题一题啃下来。</p>
+  <p>按河南理工大学《操作系统》期末复习纲要的九个专题重排：每个考点先讲人话，再给计算模板，最后拿慕课单元测验的原题练手。配套 108 道选择题、20 道慕课大题与 20 个计算模板，够你把 90 分综合题一题一题啃下来。</p>
   <div class="hero-actions">
     <a class="btn btn-primary" href="ch01.html">从第一章开始
       <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -11,7 +11,8 @@
   </div>
   <div class="hero-stats">
     <div class="stat"><strong>9</strong><span>专题 / CHAPTERS</span></div>
-    <div class="stat"><strong>108</strong><span>慕课真题 / QUESTIONS</span></div>
+    <div class="stat"><strong>108</strong><span>选择题 / QUESTIONS</span></div>
+    <div class="stat"><strong>20</strong><span>大题 / BIG QUESTIONS</span></div>
     <div class="stat"><strong>20</strong><span>计算模板 / TEMPLATES</span></div>
     <div class="stat"><strong>90</strong><span>综合题分值 / POINTS</span></div>
   </div>
@@ -28,6 +29,10 @@
 
 ::: key 一句话策略
 10 分的判断改错靠"背细节"，90 分的综合题靠"背模板"。所以这份讲义的重心是：**每章都给一个能照抄的计算套路**，考场上换个数就能写。
+:::
+
+::: note 先看这个：大题精练
+期末六道综合题一共 90 分，全靠大题撑着。我把慕课**七次作业的 20 道大题**单独整理成了 [大题精练](dati.html)——题目在外、解析收起，先自己写一遍再对答案。里面还标了截图草稿里算错的几处，正好用来查自己的坑。
 :::
 
 ## 九章复习地图
@@ -96,7 +101,8 @@
 2. **读"人话"部分**：讲义刻意用小饭店、排队打饭、图书馆占座这类比喻开场，先把直觉建立起来，再看公式。
 3. **抄计算模板**：第 3、4、5、6、7、9 章各有一套"考场照抄"的步骤。综合题 90 分，主要就吃这几套。
 4. **刷真题**：看完一章就去题库筛对应章节，做错的会自动留痕，隔天再刷一遍。
-5. **考前扫速查页**：把九个专题的公式压在一页里，进考场前 10 分钟看这个就够。
+5. **啃大题**：去 [大题精练](dati.html) 按作业顺序做，重点练调度、银行家、地址变换、页面置换、索引容量这五类。
+6. **考前扫速查页**：把九个专题的公式压在一页里，进考场前 10 分钟看这个就够。
 :::
 
 ::: note 题库说明

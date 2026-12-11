@@ -44,6 +44,7 @@
       <a class="nav-link" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
       <div class="nav-label">工具</div>
       <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="dati.html"><span class="nav-num">✎</span><span>大题精练</span><span class="nav-tag">20</span></a>
       <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
       <div class="nav-label">本章目录</div>
       <a class="nav-link toc-link" data-target="s1" href="#s1"><span class="nav-num">·</span><span>考点地图</span></a>
@@ -52,9 +53,10 @@
       <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>1.3 四大特征：并发、共享、虚拟、异步</span></a>
       <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>1.4 双态、特权指令、系统调用、原语</span></a>
       <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>1.5 内核结构：大内核 vs 微内核</span></a>
-      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>真题精讲</span></a>
-      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>易错清单</span></a>
-      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>一分钟自测</span></a>
+      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>1.6 系统启动：从 ROM 到操作系统</span></a>
+      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>真题精讲</span></a>
+      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>易错清单</span></a>
+      <a class="nav-link toc-link" data-target="s10" href="#s10"><span class="nav-num">·</span><span>一分钟自测</span></a>
   </nav>
   <div class="side-foot">
     <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
@@ -131,6 +133,11 @@
 <td>系统调用 / 原语 / 中断</td>
 <td>单选、判断</td>
 <td>理解</td>
+</tr>
+<tr>
+<td>系统启动与引导</td>
+<td>简答"四个引导程序的先后顺序"</td>
+<td>记住一条链</td>
 </tr>
 </tbody>
 </table></div>
@@ -294,8 +301,52 @@
 </tbody>
 </table></div>
 <p>记忆口诀：<strong>微内核把功能"搬出去"，换来了稳，丢掉了快。</strong></p>
+<h2 id="s7">1.6 系统启动：从 ROM 到操作系统</h2>
+<p>开机那一刻内存是空的，CPU 只能从<strong>固定地址</strong>取指令——而那个地址在 <strong>ROM</strong> 里。这就决定了引导必须是"接力"式的：每一级只负责把下一级读进来。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>身在哪</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① <strong>ROM 引导程序</strong>（BIOS/UEFI）</td>
+<td>主板 ROM</td>
+<td>加电自检，读入磁盘的<strong>第一个扇区</strong>（主引导记录 MBR）</td>
+</tr>
+<tr>
+<td>② <strong>磁盘引导程序</strong>（MBR）</td>
+<td>硬盘第一个扇区</td>
+<td>读<strong>分区表</strong>，决定从哪个分区启动，把该分区第一个扇区读入内存</td>
+</tr>
+<tr>
+<td>③ <strong>分区引导程序</strong>（PBR）</td>
+<td>分区的第一个扇区</td>
+<td>找到这个分区里的 OS 内核，把它装入内存</td>
+</tr>
+<tr>
+<td>④ <strong>OS 初始化程序</strong></td>
+<td>已在内存</td>
+<td>初始化内核数据结构、建立中断向量、启动第一个进程</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">一句话</span></p>
+<p><strong>ROM → 磁盘 → 分区 → 系统</strong>：一级带着一级走，每一级只干一件事——把下一级读进来。</p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">两个别记反的地方</span></p>
+<ol>
+<li><strong>ROM 引导程序永远排第一</strong>：开机瞬间只有 ROM 里的代码能被 CPU 直接取到。</li>
+<li><strong>磁盘引导程序在分区引导程序之前</strong>：它要先读分区表，才知道该去读哪个分区。</li>
+</ol>
+</div>
 <hr>
-<h2 id="s7">真题精讲</h2>
+<h2 id="s8">真题精讲</h2>
 <div class="exam">
 <div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
 <div class="exam-body">
@@ -322,7 +373,7 @@ A. 提高了资源利用率　B. 独立性变差　C. 具备了交互性　D. �
 <strong>思路</strong>：这就是双态的本质区别——不是"能不能执行某条指令"这么简单，还包括<strong>内存访问范围</strong>的不同。核心态可以访问整个地址空间（包括内核空间），用户态只能访问自己的用户空间。</p>
 </div>
 </div>
-<h2 id="s8">易错清单</h2>
+<h2 id="s9">易错清单</h2>
 <div class="callout callout-warn">
 <p><span class="callout-title">十条必踩的坑</span></p>
 <ol>
@@ -338,7 +389,7 @@ A. 提高了资源利用率　B. 独立性变差　C. 具备了交互性　D. �
 <li>认为"虚拟技术靠硬件堆出来" → 靠<strong>资源复用</strong>（时分复用 + 空分复用）。</li>
 </ol>
 </div>
-<h2 id="s9">一分钟自测</h2>
+<h2 id="s10">一分钟自测</h2>
 <div class="callout callout-details">
 <p><span class="callout-title">自测 1：为什么说"没有并发就没有共享"？</span></p>
 <p>因为共享的前提是"内存中有多个进程同时在活动"。如果系统只能一道一道地跑程序（单道），某个资源在一段时间内只被一个程序用，就谈不上"多个进程共同使用"。反过来，没有共享机制（比如互斥锁），并发进程会互相破坏，并发也无法正确进行。</p>

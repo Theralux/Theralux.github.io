@@ -537,3 +537,32 @@ html[data-theme="dark"] .verdict.pass { color: #8fe6d2; background: #153d35; }
 html[data-theme="dark"] .verdict.fail { color: #ffb4aa; background: #421f1a; }
 html[data-theme="dark"] .qopt.is-correct .qletter,
 html[data-theme="dark"] .qopt.is-wrong .qletter { color: #07110f; }
+
+/* ---------- 大题精练 ---------- */
+.dati-tools { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; flex-wrap: wrap; }
+.dati-tools span { color: var(--muted); font-size: 11.5px; }
+details.dati {
+  margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); overflow: hidden; break-inside: avoid;
+}
+details.dati > summary {
+  display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer;
+  list-style: none; border-left: 3px solid var(--teal); background: var(--surface);
+}
+details.dati > summary::-webkit-details-marker { display: none; }
+details.dati > summary::before {
+  content: "▸"; color: var(--faint); font-size: 11px; line-height: 1; transition: transform .15s;
+}
+details.dati[open] > summary::before { transform: rotate(90deg); }
+details.dati[open] > summary { border-bottom: 1px solid var(--line); background: var(--surface2); }
+details.dati:hover > summary { background: var(--surface2); }
+.dati-no { color: var(--amber); font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; }
+.dati-title { color: var(--ink); font-family: var(--serif); font-size: 14.5px; font-weight: 650; }
+.dati-meta {
+  margin-left: auto; flex: 0 0 auto; padding: 2px 9px; border: 1px solid var(--line);
+  border-radius: 20px; color: var(--muted); font-family: var(--mono); font-size: 10px;
+}
+.dati-body { padding: 16px 18px; font-size: 14.5px; line-height: 1.9; color: var(--ink2); }
+.dati-body > *:first-child { margin-top: 0; }
+.dati-body > *:last-child { margin-bottom: 0; }
+.dati-body table { font-size: 12.5px; }

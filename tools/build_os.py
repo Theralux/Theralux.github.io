@@ -25,6 +25,7 @@ CHAPTERS = [
 
 TOOLS = [
     ("bank", "Q", "真题题库"),
+    ("dati", "✎", "大题精练"),
     ("cheatsheet", "∑", "计算速查"),
 ]
 
@@ -35,28 +36,73 @@ MD = markdown.Markdown(extensions=[
 CALLOUT_TITLES = {"tip": "通俗理解", "key": "必背结论", "warn": "易错", "note": "补充"}
 
 
+INNER_MD = markdown.Markdown(extensions=[
+    "tables", "fenced_code", "md_in_html", "sane_lists", "def_list", "attr_list",
+], output_format="html5")
+
+
+def render_da(arg, body_lines):
+    """大题块：先单独把内部 Markdown 渲染好，再塞进 <details>，
+    因为 <details> 会被当成原始 HTML 块整体跳过，markdown="1" 不会生效。"""
+    parts = [x.strip() for x in arg.split("\u00b7")]
+    no = parts[0] if len(parts) > 0 else ""
+    title = parts[1] if len(parts) > 1 else ""
+    meta = parts[2] if len(parts) > 2 else ""
+    INNER_MD.reset()
+    inner = INNER_MD.convert(preprocess("\n".join(body_lines)))
+    return ('<details class="dati">'
+            '<summary><span class="dati-no">%s</span>'
+            '<span class="dati-title">%s</span>'
+            '<span class="dati-meta">%s</span></summary>'
+            '<div class="dati-body">%s</div></details>' % (no, title, meta, inner))
+
+
 def preprocess(text):
     """:::tip 标题 / :::key ... → 带样式的 div，内部仍按 Markdown 解析"""
-    out, stack = [], []
-    for line in text.split("\n"):
-        m = re.match(r"^:::\s*(\w+)\s*(.*)$", line.strip())
-        if m and not line.strip().startswith("::::"):
+    lines = text.split("\n")
+    out = []
+    stack = []  # 每项是要补上的闭合标签
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        m = re.match(r"^:::\s*(\w+)\s*(.*)$", stripped)
+        if m:
             kind, arg = m.group(1), m.group(2).strip()
+            if kind == "da":
+                depth, body = 1, []
+                i += 1
+                while i < len(lines):
+                    t = lines[i].strip()
+                    if re.match(r"^:::\s*\w", t):
+                        depth += 1
+                    elif t == ":::":
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    body.append(lines[i])
+                    i += 1
+                out.append(render_da(arg, body))
+                i += 1
+                continue
             if kind == "exam":
                 title = arg or "真题"
                 out.append('<div class="exam" markdown="1">')
                 out.append('<div class="exam-head"><span class="exam-badge">真题</span>'
                            '<span class="exam-title">%s</span></div>' % title)
                 out.append('<div class="exam-body" markdown="1">')
-                stack.append(["</div>", 2])
+                stack.append("</div></div>")
+                i += 1
                 continue
             if kind == "formula":
                 out.append('<div class="formula" markdown="1">')
-                stack.append(["</div>", 1])
+                stack.append("</div>")
+                i += 1
                 continue
             if kind == "steps":
                 out.append('<ol class="steps" markdown="1">')
-                stack.append(["</ol>", 1])
+                stack.append("</ol>")
+                i += 1
                 continue
             css = "callout callout-" + kind
             title = arg or CALLOUT_TITLES.get(kind, "")
@@ -64,15 +110,17 @@ def preprocess(text):
             if title:
                 out.append('<span class="callout-title">%s</span>' % title)
                 out.append("")
-            stack.append(["</div>", 1])
+            stack.append("</div>")
+            i += 1
             continue
-        if line.strip() == ":::" and stack:
-            close, depth = stack.pop()
-            out.extend([close] * depth)
+        if stripped == ":::" and stack:
+            out.append(stack.pop())
+            i += 1
             continue
         out.append(line)
-    for close, depth in stack:
-        out.extend([close] * depth)
+        i += 1
+    while stack:
+        out.append(stack.pop())
     return "\n".join(out)
 
 
@@ -112,7 +160,8 @@ def sidebar(active, toc):
     rows.append('<div class="nav-label">工具</div>')
     for idx, (slug, mark, title) in enumerate(TOOLS):
         cls = " is-active" if active == slug else ""
-        extra = '<span class="nav-tag">108</span>' if slug == "bank" else ""
+        tags = {"bank": "108", "dati": "20"}
+        extra = '<span class="nav-tag">%s</span>' % tags[slug] if slug in tags else ""
         rows.append('<a class="nav-link%s" href="%s.html"><span class="nav-num">%s</span><span>%s</span>%s</a>'
                     % (cls, slug, mark, title, extra))
     if toc:
@@ -278,6 +327,15 @@ def main():
         "108 道慕课单元测验真题，按章节与题型筛选，即时判分并给出解析。",
         "bank", body, toc=None,
         extra='<script src="assets/questions.js"></script>',
+    ))
+
+    # 大题精练
+    body, toc = render(read("dati.md"))
+    built.append(write_page(
+        os.path.join(OS_DIR, "dati.html"),
+        "大题精练 · 操作系统期末讲义",
+        "慕课七次作业的 20 道大题，先做后看解析，覆盖引论、进程、调度、同步死锁、存储、虚拟存储与文件系统。",
+        "dati", body, toc=None, wide=" wide",
     ))
 
     # 速查
