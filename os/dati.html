@@ -100,7 +100,7 @@
 <p>下面每题的「解析」是按复习纲要、教材公式重新算的，不是照抄截图。截图里的作答大多是<strong>未提交的草稿</strong>，其中调度、动态分区、分页地址、死锁设备数几题的数字是错的——我保留了「常见错解」一栏，正好用来对照你到底错在哪一步。</p>
 </div>
 <h2 id="s1">作业一 · 操作系统引论</h2>
-<details class="dati"><summary><span class="dati-no">01</span><span class="dati-title">用户态与内核态</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：什么是用户态和内核态？用户态和内核态如何切换？</p>
+<details class="dati"><summary><span class="dati-no">01</span><span class="dati-title">用户态与内核态</span><span class="dati-tag">第 1 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 1 章 · 操作系统引论　双态与系统调用</span><span class="dati-kp-go"><a href="ch01.html">操作系统引论</a> →</span></div><p><strong>题目</strong>：什么是用户态和内核态？用户态和内核态如何切换？</p>
 <p><strong>解析</strong></p>
 <ul>
 <li><strong>用户态（目态）</strong>：只能执行<strong>非特权指令</strong>，只能访问<strong>自己的</strong>地址空间。应用程序跑在这个态。</li>
@@ -115,7 +115,7 @@
 <p><strong>切回来的路</strong>：内核处理完毕后执行一条修改 PSW 的特权指令，把状态位改回用户态，再返回。</p>
 <p><strong>答题要点</strong>：一定要写出「<strong>只能由中断/异常/系统调用从用户态进入内核态</strong>」这一句——这是本题的分眼。反过来（内核态 → 用户态）是内核主动改 PSW，不是"申请"。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">02</span><span class="dati-title">多道批处理的最短完成时间</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>题目</strong>：某多道批处理系统只有 P1、P2 两个作业，P2 比 P1 晚 5ms 到达。</p>
+<details class="dati"><summary><span class="dati-no">02</span><span class="dati-title">多道批处理的最短完成时间</span><span class="dati-tag">第 1 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 1 章 · 操作系统引论　多道批处理与并发执行</span><span class="dati-kp-go"><a href="ch01.html">操作系统引论</a> →</span></div><p><strong>题目</strong>：某多道批处理系统只有 P1、P2 两个作业，P2 比 P1 晚 5ms 到达。</p>
 <ul>
 <li>P1：计算 50ms，I/O 70ms，计算 20ms</li>
 <li>P2：计算 80ms，I/O 40ms，计算 50ms</li>
@@ -178,7 +178,7 @@
 本题问的是<strong>最少</strong>时间，应当让 P2 把当前这段计算做完再切换（非抢占），220ms 才是最优。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">03</span><span class="dati-title">多阶段引导的执行顺序</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>题目</strong>：硬盘第一扇区存放主引导记录（含磁盘引导程序和分区表），每个分区的第一扇区存放分区引导程序；系统还采用 ROM 中的引导程序。问：OS 初始化程序、分区引导程序、ROM 引导程序、磁盘引导程序的执行顺序。</p>
+<details class="dati"><summary><span class="dati-no">03</span><span class="dati-title">多阶段引导的执行顺序</span><span class="dati-tag">第 1 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 1 章 · 操作系统引论　系统启动与多阶段引导</span><span class="dati-kp-go"><a href="ch01.html">操作系统引论</a> →</span></div><p><strong>题目</strong>：硬盘第一扇区存放主引导记录（含磁盘引导程序和分区表），每个分区的第一扇区存放分区引导程序；系统还采用 ROM 中的引导程序。问：OS 初始化程序、分区引导程序、ROM 引导程序、磁盘引导程序的执行顺序。</p>
 <p><strong>解析</strong></p>
 <p>顺序是：<strong>ROM 引导程序 → 磁盘引导程序 → 分区引导程序 → OS 初始化程序</strong>。</p>
 <p>为什么是这个顺序：</p>
@@ -194,7 +194,7 @@
 </div></div></details>
 
 <h2 id="s2">作业二 · 进程的描述与控制</h2>
-<details class="dati"><summary><span class="dati-no">04</span><span class="dati-title">为什么要引入进程</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：OS 中为什么要引入进程？它会产生什么样的影响？</p>
+<details class="dati"><summary><span class="dati-no">04</span><span class="dati-title">为什么要引入进程</span><span class="dati-tag">第 2 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 2 章 · 进程的描述与控制　进程的引入与四个特征</span><span class="dati-kp-go"><a href="ch02.html">进程的描述与控制</a> →</span></div><p><strong>题目</strong>：OS 中为什么要引入进程？它会产生什么样的影响？</p>
 <p><strong>解析</strong></p>
 <p><strong>为什么要引入</strong>：</p>
 <ul>
@@ -226,7 +226,7 @@
 </table></div>
 <p><strong>答题要点</strong>：先答"<strong>并发导致程序失去封闭性、不可再现性，需要描述动态执行过程</strong>"，再答"<strong>提高了资源利用率和吞吐量，但带来同步、调度、通信的开销</strong>"。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">05</span><span class="dati-title">创建进程时 OS 做了什么</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：在创建一个进程时，OS 需要完成的主要工作是什么？</p>
+<details class="dati"><summary><span class="dati-no">05</span><span class="dati-title">创建进程时 OS 做了什么</span><span class="dati-tag">第 2 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 2 章 · 进程的描述与控制　进程创建：PCB 与就绪队列</span><span class="dati-kp-go"><a href="ch02.html">进程的描述与控制</a> →</span></div><p><strong>题目</strong>：在创建一个进程时，OS 需要完成的主要工作是什么？</p>
 <p><strong>解析</strong></p>
 <p>按顺序写四条，正好对应"标识 → 资源 → 状态 → 入队"：</p>
 <ol>
@@ -241,7 +241,7 @@
 </div></div></details>
 
 <h2 id="s3">作业三 · 处理机调度</h2>
-<details class="dati"><summary><span class="dati-no">06</span><span class="dati-title">响应比 + 就绪队列 + 时间片轮转 + 平均带权</span><span class="dati-meta">19 分</span></summary><div class="dati-body"><p><strong>题目</strong>：四个作业 A、B、C、D 依次在 8:00、8:20、8:30、8:50 到达，运行时间分别为 60、30、20、20 分钟。系统在 <strong>9:00</strong> 进行作业调度，一次可调度 6 道作业。求：</p>
+<details class="dati"><summary><span class="dati-no">06</span><span class="dati-title">响应比 + 就绪队列 + 时间片轮转 + 平均带权</span><span class="dati-tag">第 3 章</span><span class="dati-meta">19 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 3 章 · 处理机调度　响应比、时间片轮转与指标计算</span><span class="dati-kp-go"><a href="ch03.html">处理机调度</a> →</span></div><p><strong>题目</strong>：四个作业 A、B、C、D 依次在 8:00、8:20、8:30、8:50 到达，运行时间分别为 60、30、20、20 分钟。系统在 <strong>9:00</strong> 进行作业调度，一次可调度 6 道作业。求：</p>
 <ol>
 <li>9:00 时各作业的响应比，写出计算过程；</li>
 <li>按高响应比优先调度后的就绪队列；</li>
@@ -429,7 +429,7 @@
 </ol>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">07</span><span class="dati-title">FCFS 与 SJF 的调度顺序和完成时刻</span><span class="dati-meta">12 分</span></summary><div class="dati-body"><p><strong>题目</strong>：四道作业 A、B、C、D：A 在 2:00 到达，运行 40 分钟；B 在 2:20 到达，运行 60 分钟；C 在 3:00 到达，运行 50 分钟；D 在 3:30 到达，运行 10 分钟。系统为单道批处理系统，分别按 FCFS 和 SJF 调度，写出调度顺序和完成时刻。</p>
+<details class="dati"><summary><span class="dati-no">07</span><span class="dati-title">FCFS 与 SJF 的调度顺序和完成时刻</span><span class="dati-tag">第 3 章</span><span class="dati-meta">12 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 3 章 · 处理机调度　FCFS 与 SJF 的调度顺序</span><span class="dati-kp-go"><a href="ch03.html">处理机调度</a> →</span></div><p><strong>题目</strong>：四道作业 A、B、C、D：A 在 2:00 到达，运行 40 分钟；B 在 2:20 到达，运行 60 分钟；C 在 3:00 到达，运行 50 分钟；D 在 3:30 到达，运行 10 分钟。系统为单道批处理系统，分别按 FCFS 和 SJF 调度，写出调度顺序和完成时刻。</p>
 <p><strong>解析</strong></p>
 <p>单道批处理：<strong>一次只装一道</strong>，所以只在"上一道跑完"的时刻做决策。</p>
 <p><strong>FCFS</strong>：按到达顺序 A → B → C → D</p>
@@ -502,7 +502,7 @@
 </div></div></details>
 
 <h2 id="s4">作业四 · 进程同步与死锁</h2>
-<details class="dati"><summary><span class="dati-no">08</span><span class="dati-title">用信号量实现 B → A → C 的先后顺序</span><span class="dati-meta">8 分</span></summary><div class="dati-body"><p><strong>题目</strong>：利用信号量机制，使程序 P 并发执行时先执行 B(s)，再执行 A(s)，最后执行 C(s)，写出伪代码。</p>
+<details class="dati"><summary><span class="dati-no">08</span><span class="dati-title">用信号量实现 B → A → C 的先后顺序</span><span class="dati-tag">第 4 章</span><span class="dati-meta">8 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　信号量实现前趋同步</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>题目</strong>：利用信号量机制，使程序 P 并发执行时先执行 B(s)，再执行 A(s)，最后执行 C(s)，写出伪代码。</p>
 <p><strong>解析</strong></p>
 <p>两个信号量，各管一个"前趋"关系：</p>
 <pre><code class="language-c">semaphore s1 = 0;   // B 执行完 → 允许 A
@@ -523,7 +523,7 @@ process P3 { P(s2); C(s); }
 <p>草稿写的是 <code>P1: A(s); signal(s1);</code>——把 P1 写成了先执行 A，顺序整个反了。题目要求的是 <strong>B 先、A 次、C 最后</strong>，P1 里应该是 <code>B(s)</code>。另外 P3 写成 <code>wait(s1); wait(s2); C(s)</code>，其实只等 s2 就够（s2 已经隐含了 A 完成，而 A 完成又隐含了 B 完成），多等一个 s1 不算错，但要知道它们不是"与"的关系。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">09</span><span class="dati-title">充气泵的互斥控制</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：修理铺只有一台轮胎充气泵。空闲时可给人充气，有人使用时其他人必须等待。</p>
+<details class="dati"><summary><span class="dati-no">09</span><span class="dati-title">充气泵的互斥控制</span><span class="dati-tag">第 4 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　互斥与临界资源</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>题目</strong>：修理铺只有一台轮胎充气泵。空闲时可给人充气，有人使用时其他人必须等待。</p>
 <ol>
 <li>把每位同学看作一个进程，这些进程之间存在怎样的并发控制关系？</li>
 <li>用信号量及其操作协调充气过程。</li>
@@ -541,7 +541,7 @@ Process 同学i {
 </code></pre>
 <p><strong>踩分点</strong>：① 明确指出是"互斥"并说明"临界资源"；② 信号量初值为 <strong>1</strong>；③ P 在充气前、V 在充气后，成对出现。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">10</span><span class="dati-title">不死锁的最少设备数</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：某系统有 m 台互斥使用的同类设备，三个并发进程分别需要 2、3、4 台。求可确保系统不发生死锁的设备数最小值。</p>
+<details class="dati"><summary><span class="dati-no">10</span><span class="dati-title">不死锁的最少设备数</span><span class="dati-tag">第 4 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　不死锁所需的最少资源数</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>题目</strong>：某系统有 m 台互斥使用的同类设备，三个并发进程分别需要 2、3、4 台。求可确保系统不发生死锁的设备数最小值。</p>
 <p><strong>解析</strong></p>
 <p><strong>最坏情况法</strong>：每个进程都拿到了"离满足只差 1 台"的数量，此时再多 1 台就能让某个进程跑完。</p>
 <ul>
@@ -555,7 +555,7 @@ Process 同学i {
 <p>9 台当然不会死锁，但题目问的是<strong>最小值</strong>。多算的 2 台是把"每个进程的最大需求"直接相加（2+3+4=9）——那是"绝不可能死锁"的充分条件，不是最小条件。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">11</span><span class="dati-title">3 个进程 5 个同类资源</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：系统中有 3 个进程、5 个同类资源。</p>
+<details class="dati"><summary><span class="dati-no">11</span><span class="dati-title">3 个进程 5 个同类资源</span><span class="dati-tag">第 4 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　死锁的判定与资源分配</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>题目</strong>：系统中有 3 个进程、5 个同类资源。</p>
 <ol>
 <li>每个进程最多请求多少个资源时仍无死锁？</li>
 <li>每个进程最少请求多少个资源时出现死锁？</li>
@@ -573,7 +573,7 @@ Process 同学i {
 </div></div></details>
 
 <h2 id="s5">作业五 · 存储器管理</h2>
-<details class="dati"><summary><span class="dati-no">12</span><span class="dati-title">紧凑之后的逻辑地址</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>题目</strong>：进程 PA 装入从 10000 开始的内存区。执行完逻辑地址为 1000 的指令后，系统进行了紧凑，PA 被移到从 20000 开始的内存区。求逻辑地址为 1001 的指令所在内存单元的地址。</p>
+<details class="dati"><summary><span class="dati-no">12</span><span class="dati-title">紧凑之后的逻辑地址</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　紧凑与动态重定位</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>题目</strong>：进程 PA 装入从 10000 开始的内存区。执行完逻辑地址为 1000 的指令后，系统进行了紧凑，PA 被移到从 20000 开始的内存区。求逻辑地址为 1001 的指令所在内存单元的地址。</p>
 <p><strong>解析</strong></p>
 <p>紧凑改变了程序的<strong>物理位置</strong>，但<strong>逻辑地址不变</strong>——逻辑地址是程序内部的相对编号，跟搬家无关。</p>
 <ul>
@@ -586,7 +586,7 @@ Process 同学i {
 <p>因为紧凑之后，程序已经不在 10000 了。<strong>动态重定位</strong>（重定位寄存器装新基址）的意义就在这里：程序可以整块搬家，逻辑地址一个都不用改。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">13</span><span class="dati-title">动态分区的最佳适应</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：动态分区管理，用链表组织空闲分区，以 <strong>4KB</strong> 为依据判断是否需要切割。内存中有 5 个空闲分区：</p>
+<details class="dati"><summary><span class="dati-no">13</span><span class="dati-title">动态分区的最佳适应</span><span class="dati-tag">第 5 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　动态分区：最佳适应</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>题目</strong>：动态分区管理，用链表组织空闲分区，以 <strong>4KB</strong> 为依据判断是否需要切割。内存中有 5 个空闲分区：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -664,7 +664,7 @@ Process 同学i {
 <p>草稿写的是"100KB/10KB、150KB/20KB、200KB/25KB、300KB/20KB"，这些数字和题干给的五块空闲区没有对应关系。做这类题<strong>每一步都要能指回原表</strong>：先排序、再挑、再减、再摆回地址顺序，四步走完就不可能写飞。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">14</span><span class="dati-title">分页系统的页大小、页表长度与地址变换</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：分页系统采用 32 位地址，高 20 位为页号，低 12 位为页内位移。</p>
+<details class="dati"><summary><span class="dati-no">14</span><span class="dati-title">分页系统的页大小、页表长度与地址变换</span><span class="dati-tag">第 5 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　分页地址变换与页表长度</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>题目</strong>：分页系统采用 32 位地址，高 20 位为页号，低 12 位为页内位移。</p>
 <ol>
 <li>该系统的页面大小是多少？</li>
 <li>若进程 PA 的大小为 32KB，执行时页表寄存器中的页表长度应为多少？</li>
@@ -687,7 +687,7 @@ Process 同学i {
 <p>草稿的 26696 既不是"块号×页大小+偏移"，也对不上任何一步。<strong>检查方法</strong>：算出来的物理地址一定落在"块号×4KB ~ 块号×4KB+4KB−1"这个区间里。26696 落在第 6～7 块之间，而查表得到的是第 40 块，一眼就能看出不对。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">15</span><span class="dati-title">分段系统的地址变换</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：分段系统采用 32 位地址结构，高 16 位为段号，低 16 位为段内位移。段表为：段 0（长 30K，基址 40K）、段 1（20K，80K）、段 2（15K，120K）、段 3（10K，150K）。求逻辑地址 <code>0000 0000 0000 0011 0000 0100 0000 0000</code> 对应的物理地址。</p>
+<details class="dati"><summary><span class="dati-no">15</span><span class="dati-title">分段系统的地址变换</span><span class="dati-tag">第 5 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　分段地址变换与越界检查</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>题目</strong>：分段系统采用 32 位地址结构，高 16 位为段号，低 16 位为段内位移。段表为：段 0（长 30K，基址 40K）、段 1（20K，80K）、段 2（15K，120K）、段 3（10K，150K）。求逻辑地址 <code>0000 0000 0000 0011 0000 0100 0000 0000</code> 对应的物理地址。</p>
 <p><strong>解析</strong></p>
 <p><strong>第一步：拆地址</strong>（16 + 16 位）</p>
 <ul>
@@ -704,7 +704,7 @@ Process 同学i {
 </div></div></details>
 
 <h2 id="s6">作业六 · 虚拟存储器</h2>
-<details class="dati"><summary><span class="dati-no">16</span><span class="dati-title">请求分页的四连问</span><span class="dati-meta">17 分</span></summary><div class="dati-body"><p><strong>题目</strong>：请求分页系统，逻辑地址 16 位，其中 4 位为页号。进程长度为 32KB，采用<strong>固定分配局部置换</strong>，分到 3 个物理块。</p>
+<details class="dati"><summary><span class="dati-no">16</span><span class="dati-title">请求分页的四连问</span><span class="dati-tag">第 6 章</span><span class="dati-meta">17 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 6 章 · 虚拟存储器　请求分页：越界、缺页与置换</span><span class="dati-kp-go"><a href="ch06.html">虚拟存储器</a> →</span></div><p><strong>题目</strong>：请求分页系统，逻辑地址 16 位，其中 4 位为页号。进程长度为 32KB，采用<strong>固定分配局部置换</strong>，分到 3 个物理块。</p>
 <ol>
 <li>该进程页表的长度是多少？</li>
 <li>第 0、1、2 页依次存放在物理块 11、20、23 中，求逻辑地址 5000 和 36800 对应的物理地址，写出计算过程。</li>
@@ -741,7 +741,7 @@ Process 同学i {
 </div></div></details>
 
 <h2 id="s7">作业七 · 文件系统与磁盘管理</h2>
-<details class="dati"><summary><span class="dati-no">17</span><span class="dati-title">三种物理结构的块数与访问次数</span><span class="dati-meta">8 分</span></summary><div class="dati-body"><p><strong>题目</strong>：磁盘块大小 512B，文件 A 由长度 128B 的定长记录组成，共 100 条记录（从 0 开始编号），逻辑结构为顺序文件。</p>
+<details class="dati"><summary><span class="dati-no">17</span><span class="dati-title">三种物理结构的块数与访问次数</span><span class="dati-tag">第 9 章</span><span class="dati-meta">8 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 9 章 · 磁盘存储器管理　文件物理结构与访问次数</span><span class="dati-kp-go"><a href="ch09.html">磁盘存储器管理</a> →</span></div><p><strong>题目</strong>：磁盘块大小 512B，文件 A 由长度 128B 的定长记录组成，共 100 条记录（从 0 开始编号），逻辑结构为顺序文件。</p>
 <ol>
 <li>在连续、显式链接、索引（索引项 4B）三种组织方式下，存储文件 A 各需多少个磁盘块？</li>
 <li>在显式链接和索引方式下，读取编号为 32 的记录各需访问多少个磁盘块？</li>
@@ -785,7 +785,7 @@ Process 同学i {
 <p>如果题目给的是<strong>隐式链接</strong>（指针存在数据块里），读第 8 块就要<strong>依次读前 8 个块</strong>，共 9 次。本题特意写"显式链接"，就是在考这个区别。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">18</span><span class="dati-title">位示图的三问</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：外存盘块 1024B，用位示图管理，位示图 3 个字 × 16 位。某时刻内容如下（0 表示空闲）：</p>
+<details class="dati"><summary><span class="dati-no">18</span><span class="dati-title">位示图的三问</span><span class="dati-tag">第 9 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 9 章 · 磁盘存储器管理　位示图：分配与回收</span><span class="dati-kp-go"><a href="ch09.html">磁盘存储器管理</a> →</span></div><p><strong>题目</strong>：外存盘块 1024B，用位示图管理，位示图 3 个字 × 16 位。某时刻内容如下（0 表示空闲）：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>字号 / 位号</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th></tr></thead>
 <tbody>
@@ -816,7 +816,7 @@ Process 同学i {
 <p><strong>连续分配要"连成一片"，链接分配只要"串成一条"。</strong> 这道题就是在考这个差别。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">19</span><span class="dati-title">引入索引节点前后的平均访盘次数</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>题目</strong>：某文件系统盘块 512B，FCB 占 64B，其中文件名占 8B。若索引节点编号占 2B，针对一个存放在磁盘上、具有 256 个目录项的目录，分别计算引入索引节点前后，为找到某个文件的 FCB 而平均启动磁盘的次数。</p>
+<details class="dati"><summary><span class="dati-no">19</span><span class="dati-title">引入索引节点前后的平均访盘次数</span><span class="dati-tag">第 8 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 8 章 · 文件系统　目录项瘦身与 inode</span><span class="dati-kp-go"><a href="ch08.html">文件系统</a> →</span></div><p><strong>题目</strong>：某文件系统盘块 512B，FCB 占 64B，其中文件名占 8B。若索引节点编号占 2B，针对一个存放在磁盘上、具有 256 个目录项的目录，分别计算引入索引节点前后，为找到某个文件的 FCB 而平均启动磁盘的次数。</p>
 <p><strong>解析</strong></p>
 <p><strong>引入前</strong>：目录项就是完整的 FCB（64B）。</p>
 <ul>
@@ -840,7 +840,7 @@ Process 同学i {
 <p>引入索引节点把"目录检索"的磁盘启动次数从 <strong>16.5</strong> 降到 <strong>3.5</strong>，<strong>降了约 79%</strong>——这就是 inode 这个设计的全部意义。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">20</span><span class="dati-title">目录项结构与文件数上限</span><span class="dati-meta">7 分</span></summary><div class="dati-body"><p><strong>题目</strong>：某文件系统的目录由文件名和索引节点编号构成。每个目录项 64B，其中 4B 存索引节点编号，60B 存文件名。文件名由小写英文字母构成，问该系统能创建的文件数量上限是多少？</p>
+<details class="dati"><summary><span class="dati-no">20</span><span class="dati-title">目录项结构与文件数上限</span><span class="dati-tag">第 8 章</span><span class="dati-meta">7 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 8 章 · 文件系统　目录项结构与文件数上限</span><span class="dati-kp-go"><a href="ch08.html">文件系统</a> →</span></div><p><strong>题目</strong>：某文件系统的目录由文件名和索引节点编号构成。每个目录项 64B，其中 4B 存索引节点编号，60B 存文件名。文件名由小写英文字母构成，问该系统能创建的文件数量上限是多少？</p>
 <p><strong>解析</strong></p>
 <p>两个约束取<strong>较小者</strong>：</p>
 <ol>

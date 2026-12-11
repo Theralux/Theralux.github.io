@@ -146,7 +146,7 @@
 <p>老师改设计题看四个点：<strong>选型</strong>（选了哪个算法/结构）、<strong>理由</strong>（为什么适合这个场景）、<strong>机制</strong>（内部怎么运转）、<strong>边界</strong>（死锁、抖动、碎片、饿死这些坑）。下面每题都按这四步给答案。</p>
 </div>
 <h3>一、判断改错题</h3>
-<details class="dati"><summary><span class="dati-no">判断 1</span><span class="dati-title">时间片与系统效率</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>判断：错误。</strong></p>
+<details class="dati"><summary><span class="dati-no">判断 1</span><span class="dati-title">时间片与系统效率</span><span class="dati-tag">第 3 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 3 章 · 处理机调度　时间片大小与系统效率</span><span class="dati-kp-go"><a href="ch03.html">处理机调度</a> →</span></div><p><strong>判断：错误。</strong></p>
 <p><strong>改正</strong>：分时系统中时间片应当<strong>适中</strong>，而不是越小越好；时间片过小会因频繁切换而<strong>降低</strong>系统效率。</p>
 <p><strong>理由</strong>：</p>
 <ul>
@@ -156,7 +156,7 @@
 <p><strong>判断依据</strong>：切换开销占比 = 切换时间 ÷ (时间片 + 切换时间)，时间片越小这个比值越大。所以时间片要满足"q × 进程数 ≤ 用户可接受的最大响应时间"，同时 q 不能小到让切换开销变得不可忽略。</p>
 <p><strong>踩分点</strong>：判断 2 分；"过小反而降低效率 + 切换开销"2 分；"适中/权衡"1 分。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">判断 2</span><span class="dati-title">页面大小由谁决定</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>判断：错误。</strong></p>
+<details class="dati"><summary><span class="dati-no">判断 2</span><span class="dati-title">页面大小由谁决定</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　页面大小的决定因素</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>判断：错误。</strong></p>
 <p><strong>改正</strong>：页面的大小由<strong>系统（硬件）</strong>决定，不由用户程序决定；通常是 2 的幂（如 2KB、4KB），并且对用户<strong>透明</strong>。</p>
 <p><strong>理由</strong>：</p>
 <ul>
@@ -168,7 +168,7 @@
 
 <h3>二、综合题</h3>
 <h4>1. 进程管理与处理机调度（40 分）</h4>
-<details class="dati"><summary><span class="dati-no">1(1)</span><span class="dati-title">调度算法的设计</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>参考答案：多级反馈队列（MLFQ），配合老化</strong></p>
+<details class="dati"><summary><span class="dati-no">1(1)</span><span class="dati-title">调度算法的设计</span><span class="dati-tag">第 3 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 3 章 · 处理机调度　调度算法设计：MLFQ</span><span class="dati-kp-go"><a href="ch03.html">处理机调度</a> →</span></div><p><strong>参考答案：多级反馈队列（MLFQ），配合老化</strong></p>
 <p><strong>设计思想</strong>：白天是交互式短任务、夜里是批量长任务，同一天里负载特征都在变，所以调度策略必须<strong>能自动区分长短任务</strong>，而不是靠人工设优先级。</p>
 <ul>
 <li>设 3 个就绪队列 Q1、Q2、Q3，优先级 Q1 &gt; Q2 &gt; Q3，时间片 8ms / 16ms / 32ms；</li>
@@ -202,7 +202,7 @@
 <p><strong>要达到的目的</strong>：<strong>响应时间</strong>（交互）与<strong>吞吐量 / CPU 利用率</strong>（批量）兼顾，且任何进程都不会被饿死。</p>
 <p><strong>踩分点</strong>：算法 + 具体参数（4 分）；两类负载分别怎么被照顾（4 分）；三个目标（2 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(2)</span><span class="dati-title">与 FCFS、SJF 比较</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>能。</strong></p>
+<details class="dati"><summary><span class="dati-no">1(2)</span><span class="dati-title">与 FCFS、SJF 比较</span><span class="dati-tag">第 3 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 3 章 · 处理机调度　FCFS / SJF 的短板与 MLFQ 的折中</span><span class="dati-kp-go"><a href="ch03.html">处理机调度</a> →</span></div><p><strong>能。</strong></p>
 <ul>
 <li><strong>对比 FCFS</strong>：FCFS 非抢占、按到达顺序。白天几十个学生同时提交实验，一个长任务就能把所有短任务堵在身后，响应时间无法估计。MLFQ 让短任务在高优先级队列快速通过，长任务自动下沉，不受到达顺序影响。</li>
 <li><strong>对比 SJF</strong>：SJF 平均周转最小，但要<strong>预知运行时间</strong>——现实中只能估计，估错就会调度失误；而且<strong>长作业会饿死</strong>，夜间的批量计算恰好就是长作业，用 SJF 等于把它们饿到天亮。MLFQ 用"用完时间片就降级"自动推断长短，不需要预知，也不会饿死。</li>
@@ -210,7 +210,7 @@
 <p><strong>一句话总结</strong>：MLFQ 用"降级 + 老化"这套机制，把 SJF 的"短作业优先"和 FCFS 的"不饿死"同时拿到手，代价是实现复杂一些。</p>
 <p><strong>踩分点</strong>：说清 FCFS 的堵塞问题（2 分）；说清 SJF 的"需预知 + 饿死"（2 分）；点出 MLFQ 的折中（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(3)</span><span class="dati-title">时间片轮转计算</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>调度顺序与完成时刻</strong>（q = 2ms）：</p>
+<details class="dati"><summary><span class="dati-no">1(3)</span><span class="dati-title">时间片轮转计算</span><span class="dati-tag">第 3 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 3 章 · 处理机调度　时间片轮转：调度顺序与周转计算</span><span class="dati-kp-go"><a href="ch03.html">处理机调度</a> →</span></div><p><strong>调度顺序与完成时刻</strong>（q = 2ms）：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -323,7 +323,7 @@
 <p><strong>平均带权周转时间</strong> = (1.67 + 1.00 + 2.00 + 2.50) ÷ 4 = <strong>1.79</strong></p>
 <p><strong>踩分点</strong>：调度顺序正确（2 分）；四个完成时刻正确（1 分）；两个平均值（2 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(4)</span><span class="dati-title">死锁四条件与调度算法的关系</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>四个必要条件</strong>（同时成立才可能死锁）：</p>
+<details class="dati"><summary><span class="dati-no">1(4)</span><span class="dati-title">死锁四条件与调度算法的关系</span><span class="dati-tag">第 4 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　死锁四条件；调度与死锁的关系</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>四个必要条件</strong>（同时成立才可能死锁）：</p>
 <ol>
 <li><strong>互斥</strong>：资源一次只能给一个进程；</li>
 <li><strong>不可剥夺</strong>：资源只能由持有者主动释放；</li>
@@ -339,7 +339,7 @@
 <p><strong>但要补一句</strong>：调度算法不引入死锁，不等于系统不会死锁——打印机、文件锁、信号量这些<strong>不可剥夺资源</strong>照样能引发死锁，那属于资源分配问题。</p>
 <p><strong>踩分点</strong>：四条条件（2 分）；"CPU 可剥夺 / 无循环等待"结论与理由（2 分）；"其它资源仍可能死锁"（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(5)</span><span class="dati-title">计算密集型进程的状态转换</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>选夜间批量计算进程 P</strong>（纯 CPU、很少 I/O）。</p>
+<details class="dati"><summary><span class="dati-no">1(5)</span><span class="dati-title">计算密集型进程的状态转换</span><span class="dati-tag">第 2 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 2 章 · 进程的描述与控制　计算型进程的状态转换</span><span class="dati-kp-go"><a href="ch02.html">进程的描述与控制</a> →</span></div><p><strong>选夜间批量计算进程 P</strong>（纯 CPU、很少 I/O）。</p>
 <p><strong>转换链</strong>：</p>
 <p>就绪 →（被调度）运行 →（时间片用完）就绪 →（再次被调度）运行 → ……（多次降级）→ 终止</p>
 <div class="table-wrap"><table>
@@ -379,7 +379,7 @@
 <p><strong>特点</strong>：它几乎不主动阻塞，<strong>绝大部分时间在"运行 ↔ 就绪"之间来回</strong>，而且会一路从 Q1 降到 Q3。这正是 MLFQ 对计算型进程的"惩罚"——但也正因为降到 Q3 后时间片变成 32ms，长任务的切换开销被压得很低。</p>
 <p><strong>踩分点</strong>：五个状态画全（2 分）；"运行→就绪"的主线及降级说明（2 分）；点出计算型"少阻塞、多降级"的特点（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(6)</span><span class="dati-title">同步机制及其与通信的区别</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>机制：信号量（PV 操作）</strong></p>
+<details class="dati"><summary><span class="dati-no">1(6)</span><span class="dati-title">同步机制及其与通信的区别</span><span class="dati-tag">第 4 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　信号量机制；同步与通信的区别</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>机制：信号量（PV 操作）</strong></p>
 <pre><code class="language-c">typedef struct { int value; struct process *L; } semaphore;
 
 P(S): S.value--; if (S.value &lt; 0) { 插入 S.L; block(); }
@@ -424,7 +424,7 @@ V(S): S.value++; if (S.value &lt;= 0) { 从 S.L 取一个; wakeup(); }
 </table></div>
 <p><strong>踩分点</strong>：P/V 语义与值含义（2 分）；"原语不可中断"（1 分）；区别说到"是否传数据"这一层（2 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(7)</span><span class="dati-title">另一个同步/互斥问题</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>问题：读者—写者（读优先）</strong></p>
+<details class="dati"><summary><span class="dati-no">1(7)</span><span class="dati-title">另一个同步/互斥问题</span><span class="dati-tag">第 4 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　读者—写者：读优先的实现</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>问题：读者—写者（读优先）</strong></p>
 <p>一个共享的实验数据集：多个学生进程可以<strong>同时读</strong>，但只要有人在读，写进程就必须等；写的时候也不允许别人读。</p>
 <pre><code class="language-c">semaphore rmutex = 1;   // 保护 readcount
 semaphore wmutex = 1;   // 读者与写者、写者与写者之间的互斥
@@ -457,7 +457,7 @@ Writer() {
 <p><strong>踩分点</strong>：写出两个信号量和 readcount（2 分）；第一个/最后一个读者的特殊处理（2 分）；说明饿死风险（1 分）。</p></div></details>
 
 <h4>2. 存储器管理与虚拟存储器（30 分）</h4>
-<details class="dati"><summary><span class="dati-no">2(1)</span><span class="dati-title">内存管理方案</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：请求分页 + 快表</strong></p>
+<details class="dati"><summary><span class="dati-no">2(1)</span><span class="dati-title">内存管理方案</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　请求分页 + 快表</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>参考答案：请求分页 + 快表</strong></p>
 <p><strong>方案</strong>：逻辑地址空间划分为等长的<strong>页</strong>（4KB），物理内存划分为同样大小的<strong>页框</strong>；每个进程一张<strong>页表</strong>记录页号→块号；用<strong>快表（TLB）</strong>缓存热页表项；页表项中带状态位/访问位/修改位/外存地址，由缺页中断按需调页。</p>
 <p><strong>理由</strong>：</p>
 <ul>
@@ -468,7 +468,7 @@ Writer() {
 <p><strong>目的</strong>：提高内存利用率、支持虚拟存储、保证地址变换速度。</p>
 <p><strong>踩分点</strong>：方案要素（2 分）；对两类负载的适配（2 分）；目的（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(2)</span><span class="dati-title">碎片类型与对比</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>会产生内部碎片，不会产生外部碎片。</strong></p>
+<details class="dati"><summary><span class="dati-no">2(2)</span><span class="dati-title">碎片类型与对比</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　内部碎片 vs 外部碎片</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>会产生内部碎片，不会产生外部碎片。</strong></p>
 <ul>
 <li><strong>内部碎片</strong>：进程的最后一页通常装不满（平均浪费半页，4KB 页时约 2KB），这部分浪费在页的内部；</li>
 <li><strong>外部碎片</strong>：因为页框等长且可以任意分配，内存里不会出现"够用但凑不齐"的小空洞，所以没有外部碎片，也<strong>不需要紧凑</strong>。</li>
@@ -508,7 +508,7 @@ Writer() {
 <p><strong>一句话</strong>：动态分区用"外部碎片 + 紧凑开销"换"连续"，分页用"半页内部碎片"换"离散"，后者更划算。</p>
 <p><strong>踩分点</strong>：明确"内部碎片"（1 分）；解释为什么没有外部碎片（2 分）；对比动态分区的紧凑代价（2 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(3)</span><span class="dati-title">分页地址变换计算</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>页面大小 2KB = 2048 字节。</strong></p>
+<details class="dati"><summary><span class="dati-no">2(3)</span><span class="dati-title">分页地址变换计算</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　分页地址变换计算</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>页面大小 2KB = 2048 字节。</strong></p>
 <p><strong>第一步：拆地址</strong></p>
 <ul>
 <li>页号 = 5000 ÷ 2048 = <strong>2</strong>（2 × 2048 = 4096 ≤ 5000 &lt; 6144）；</li>
@@ -522,7 +522,7 @@ Writer() {
 <p>物理地址 = 9 × 2048 + 904 = 18432 + 904 = <strong>19336</strong>。</p>
 <p><strong>踩分点</strong>：页号与偏移（2 分）；查表得块号（1 分）；乘加得结果（2 分）。只写结果不给过程的，通常只给 2 分。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(4)</span><span class="dati-title">空闲内存的管理</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>位示图法</strong>（每个页框 1 位，0 空闲 / 1 占用），配合<strong>空闲页框链</strong>加速。</p>
+<details class="dati"><summary><span class="dati-no">2(4)</span><span class="dati-title">空闲内存的管理</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　空闲页框管理：位示图</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>位示图法</strong>（每个页框 1 位，0 空闲 / 1 占用），配合<strong>空闲页框链</strong>加速。</p>
 <ul>
 <li><strong>分配</strong>：扫位示图找 0 位 → 页框号 = 字号 × 32 + 位号 → 置 1 → 填入页表；</li>
 <li><strong>回收</strong>：由页框号反算字号、位号 → 清 0。</li>
@@ -530,7 +530,7 @@ Writer() {
 <p><strong>为什么适合分页</strong>：页框等长，位示图一个页框只占 1 位（4KB 页框时开销约 1/32768），而且能直接算出空闲页框总数，供缺页时快速判断"还有没有余粮"。</p>
 <p><strong>踩分点</strong>：位示图（2 分）；块号换算公式（2 分）；分配回收过程（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(5)</span><span class="dati-title">支持虚拟存储需要的页表字段</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>需要新增四个字段</strong>（基础分页的页表项只有"页号 → 块号"）：</p>
+<details class="dati"><summary><span class="dati-no">2(5)</span><span class="dati-title">支持虚拟存储需要的页表字段</span><span class="dati-tag">第 6 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 6 章 · 虚拟存储器　请求分页页表的四个新字段</span><span class="dati-kp-go"><a href="ch06.html">虚拟存储器</a> →</span></div><p><strong>需要新增四个字段</strong>（基础分页的页表项只有"页号 → 块号"）：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -560,7 +560,7 @@ Writer() {
 <p>再配套<strong>缺页中断机构</strong>和<strong>页面置换算法</strong>，就构成了请求分页系统。</p>
 <p><strong>踩分点</strong>：四个字段及作用（4 分）；点出"缺页中断 + 置换"配套（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(6)</span><span class="dati-title">FIFO 与 LRU 的缺页率</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>引用串</strong>：2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5, 2（共 12 次访问），<strong>3 个物理块</strong>。</p>
+<details class="dati"><summary><span class="dati-no">2(6)</span><span class="dati-title">FIFO 与 LRU 的缺页率</span><span class="dati-tag">第 6 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 6 章 · 虚拟存储器　FIFO / LRU 缺页率与 Belady 异常</span><span class="dati-kp-go"><a href="ch06.html">虚拟存储器</a> →</span></div><p><strong>引用串</strong>：2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5, 2（共 12 次访问），<strong>3 个物理块</strong>。</p>
 <p><strong>FIFO</strong>：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -731,7 +731,7 @@ Writer() {
 <p><strong>踩分点</strong>：两个缺页次数（2 分）；两个缺页率（1 分）；LRU 更好的理由 + 局部性（2 分）。</p></div></details>
 
 <h4>3. 文件系统、磁盘与 I/O（20 分）</h4>
-<details class="dati"><summary><span class="dati-no">3(1)</span><span class="dati-title">文件物理结构</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：索引结构（混合索引）</strong></p>
+<details class="dati"><summary><span class="dati-no">3(1)</span><span class="dati-title">文件物理结构</span><span class="dati-tag">第 9 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 9 章 · 磁盘存储器管理　文件物理结构：索引</span><span class="dati-kp-go"><a href="ch09.html">磁盘存储器管理</a> →</span></div><p><strong>参考答案：索引结构（混合索引）</strong></p>
 <p><strong>方案</strong>：每个文件一个 inode，含若干直接地址项 + 一级间接 + 二级间接。小文件用直接项定位，大文件逐级启用间接项。</p>
 <p><strong>理由</strong>：</p>
 <ul>
@@ -742,7 +742,7 @@ Writer() {
 <p>对比：连续结构随机访问快但<strong>扩展困难</strong>、有外部碎片；链接结构易扩展但<strong>只能顺序访问</strong>。本系统两种负载都有，只有索引结构两头兼顾。</p>
 <p><strong>踩分点</strong>：方案（2 分）；随机访问 + 可扩展（2 分）；与连续/链接对比（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">3(2)</span><span class="dati-title">位示图计算</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>① 位示图大小</strong></p>
+<details class="dati"><summary><span class="dati-no">3(2)</span><span class="dati-title">位示图计算</span><span class="dati-tag">第 9 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 9 章 · 磁盘存储器管理　位示图：容量换算与字号位号</span><span class="dati-kp-go"><a href="ch09.html">磁盘存储器管理</a> →</span></div><p><strong>① 位示图大小</strong></p>
 <ul>
 <li>盘块数 = 1GB ÷ 4KB = 2³⁰ ÷ 2¹² = <strong>2¹⁸ = 262144 块</strong>；</li>
 <li>每块 1 位 → 2¹⁸ 位 = 2¹⁸ ÷ 8 = <strong>32768 字节 = 32KB</strong>。</li>
@@ -755,7 +755,7 @@ Writer() {
 <p><strong>换个问法也要会</strong>：如果块号从 1 开始（很多教材用这种编号），则字号 = ⌈1000/32⌉ = 32，位号 = (1000−1) mod 32 + 1 = 8。<strong>答之前一定先看题目说块号从几开始</strong>。</p>
 <p><strong>踩分点</strong>：块数换算（1 分）；位示图字节数（2 分）；字号位号（2 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">3(3)</span><span class="dati-title">目录结构与查找加速</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>方案：树形目录 + 索引结点 + 当前目录</strong></p>
+<details class="dati"><summary><span class="dati-no">3(3)</span><span class="dati-title">目录结构与查找加速</span><span class="dati-tag">第 8 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 8 章 · 文件系统　树形目录 + inode</span><span class="dati-kp-go"><a href="ch08.html">文件系统</a> →</span></div><p><strong>方案：树形目录 + 索引结点 + 当前目录</strong></p>
 <ol>
 <li><strong>树形目录</strong>：根目录 → 各级子目录 → 文件。教学场景下按"班级 / 课程 / 实验"分层，既便于分类，也便于多用户隔离；</li>
 <li><strong>目录项瘦身</strong>：目录项只存「文件名 + inode 号」，其余描述信息放进 inode。目录项从几十字节缩到十几字节，<strong>一个盘块能装的目录项成倍增加</strong>，检索时要读的盘块数随之下降；</li>
@@ -765,7 +765,7 @@ Writer() {
 <p><strong>为什么这样快</strong>：查找的本质是"要读多少个目录块才能命中"。缩小目录项 → 每块装得多 → 读的块少；设当前目录 → 路径短 → 走的层少；哈希 → 块内不用逐个比。</p>
 <p><strong>踩分点</strong>：树形结构（1 分）；目录项拆"名字 + inode 号"（2 分）；说清"目录项变小 → 访盘变少"（1 分）；当前目录/哈希加分（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">3(4)</span><span class="dati-title">单缓冲与双缓冲计算</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>已知</strong>：T = 250μs（设备 → 缓冲区），M = 60μs（缓冲区 → 用户区），C = 100μs（CPU 处理）。</p>
+<details class="dati"><summary><span class="dati-no">3(4)</span><span class="dati-title">单缓冲与双缓冲计算</span><span class="dati-tag">第 7 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 7 章 · 输入输出系统　单缓冲 / 双缓冲计算</span><span class="dati-kp-go"><a href="ch07.html">输入输出系统</a> →</span></div><p><strong>已知</strong>：T = 250μs（设备 → 缓冲区），M = 60μs（缓冲区 → 用户区），C = 100μs（CPU 处理）。</p>
 <p><strong>单缓冲</strong>：每块耗时 = max(C, T) + M = max(100, 250) + 60 = 250 + 60 = <strong>310 μs</strong></p>
 <p><strong>双缓冲</strong>：每块耗时 = max(C + M, T) = max(160, 250) = <strong>250 μs</strong></p>
 <p><strong>结论：双缓冲更合适</strong>，每块省 60μs。</p>
