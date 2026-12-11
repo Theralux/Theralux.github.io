@@ -1,4 +1,4 @@
-/* 操作系统 · 期末讲义 — 交互脚本（无依赖） */
+﻿/* 操作系统 · 期末讲义 — 交互脚本（无依赖） */
 (function () {
   'use strict';
 
@@ -75,6 +75,17 @@
       });
     }, { rootMargin: '-15% 0px -72% 0px' });
     heads.forEach(function (h) { obs.observe(h); });
+  }
+
+  /* ---------------- 大题精练：全部展开/收起 ---------------- */
+  var datiBtn = document.getElementById('dati-toggle');
+  if (datiBtn) {
+    datiBtn.addEventListener('click', function () {
+      var willOpen = datiBtn.dataset.state !== 'open';
+      document.querySelectorAll('details.dati').forEach(function (d) { d.open = willOpen; });
+      datiBtn.dataset.state = willOpen ? 'open' : 'closed';
+      datiBtn.textContent = willOpen ? '全部收起' : '全部展开';
+    });
   }
 
   /* ---------------- 题库 ---------------- */
