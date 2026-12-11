@@ -43,20 +43,43 @@ INNER_MD = markdown.Markdown(extensions=[
 ], output_format="html5")
 
 
+CH_MAP = {slug: (num, title) for num, slug, title, _ in CHAPTERS}
+
+
 def render_da(arg, body_lines):
     """大题块：先单独把内部 Markdown 渲染好，再塞进 <details>，
-    因为 <details> 会被当成原始 HTML 块整体跳过，markdown="1" 不会生效。"""
+    因为 <details> 会被当成原始 HTML 块整体跳过，markdown="1" 不会生效。
+
+    参数格式：题号 · 标题 · 分值 [· 章节 slug（逗号分隔）[· 考点短语]]
+    """
     parts = [x.strip() for x in arg.split("\u00b7")]
     no = parts[0] if len(parts) > 0 else ""
     title = parts[1] if len(parts) > 1 else ""
     meta = parts[2] if len(parts) > 2 else ""
+    chaps = [c.strip() for c in parts[3].split(",") if c.strip()] if len(parts) > 3 else []
+    kp = parts[4] if len(parts) > 4 else ""
+
+    tag = ""
+    kp_html = ""
+    valid = [c for c in chaps if c in CH_MAP]
+    if valid:
+        nums = [CH_MAP[c][0] for c in valid]
+        label = "第 " + "、".join(str(n) for n in nums) + " 章"
+        tag = '<span class="dati-tag">%s</span>' % label
+        names = "、".join(CH_MAP[c][1] for c in valid)
+        links = "、".join('<a href="%s.html">%s</a>' % (c, CH_MAP[c][1]) for c in valid)
+        kp_html = ('<div class="dati-kp"><b>考点</b>'
+                   '<span>%s · %s%s</span>'
+                   '<span class="dati-kp-go">%s →</span></div>' % (
+                       label, names, ("　" + kp) if kp else "", links))
+
     INNER_MD.reset()
     inner = INNER_MD.convert(preprocess("\n".join(body_lines)))
     return ('<details class="dati">'
             '<summary><span class="dati-no">%s</span>'
-            '<span class="dati-title">%s</span>'
+            '<span class="dati-title">%s</span>%s'
             '<span class="dati-meta">%s</span></summary>'
-            '<div class="dati-body">%s</div></details>' % (no, title, meta, inner))
+            '<div class="dati-body">%s%s</div></details>' % (no, title, tag, meta, kp_html, inner))
 
 
 def preprocess(text):

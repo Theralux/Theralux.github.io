@@ -157,14 +157,14 @@
 <p>设计题没有唯一答案，老师看的是三样东西：<strong>方案说清楚了吗</strong>（选了哪个算法、参数怎么定）、<strong>理由站得住吗</strong>（为什么它适合这个场景）、<strong>追问答上了吗</strong>（对比、死锁、地址变换这些"考你到底懂不懂"的小问）。所以每题都按「方案 → 理由 → 追问」三段来写。</p>
 </div>
 <h3>一、判断改错题</h3>
-<details class="dati"><summary><span class="dati-no">判断 1</span><span class="dati-title">设备分配的顺序</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>原题</strong>：设备分配的过程既可以是先分配设备，再分配设备控制器，最后分配通道，也可以是先分配通道，再分配设备控制器，最后分配设备。</p>
+<details class="dati"><summary><span class="dati-no">判断 1</span><span class="dati-title">设备分配的顺序</span><span class="dati-tag">第 7 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 7 章 · 输入输出系统　设备分配的顺序：DCT → COCT → CHCT</span><span class="dati-kp-go"><a href="ch07.html">输入输出系统</a> →</span></div><p><strong>原题</strong>：设备分配的过程既可以是先分配设备，再分配设备控制器，最后分配通道，也可以是先分配通道，再分配设备控制器，最后分配设备。</p>
 <p><strong>判断：错误。</strong></p>
 <p><strong>改正</strong>：设备分配必须按「<strong>先分配设备 → 再分配设备控制器 → 最后分配通道</strong>」的顺序自上而下进行，<strong>不能颠倒</strong>。</p>
 <p><strong>理由</strong>：系统设备表 SDT 里的每一项指向设备控制表 DCT，DCT 再指向控制器控制表 COCT，COCT 再指向通道控制表 CHCT——数据结构本身就是<strong>单向链</strong>。分配时只能顺着这条链往下走：先拿到设备，才知道它挂在哪个控制器上；拿到控制器，才知道它挂在哪个通道上。</p>
 <p>反过来"先分通道再分设备"行不通：通道不知道要为哪个设备服务，而且一旦后面的设备分配失败，前面已经分出去的通道和控制器<strong>无法回滚</strong>，会白白占用资源。</p>
 <p><strong>踩分点</strong>：判断 2 分；"不能颠倒 + 正确顺序"2 分；"数据结构单向链 / 失败要回滚"1 分。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">判断 2</span><span class="dati-title">系统调用与内核态</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>原题</strong>：系统调用不需要切换到内核态就可以执行。</p>
+<details class="dati"><summary><span class="dati-no">判断 2</span><span class="dati-title">系统调用与内核态</span><span class="dati-tag">第 1 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 1 章 · 操作系统引论　双态与系统调用</span><span class="dati-kp-go"><a href="ch01.html">操作系统引论</a> →</span></div><p><strong>原题</strong>：系统调用不需要切换到内核态就可以执行。</p>
 <p><strong>判断：错误。</strong></p>
 <p><strong>改正</strong>：系统调用<strong>必须</strong>从用户态切换到内核态（通过陷入 trap）才能执行，执行完毕再返回用户态。</p>
 <p><strong>理由</strong>：系统调用是用户程序请求操作系统服务的<strong>唯一入口</strong>，它要执行的代码（文件读写、进程创建、设备操作）绝大多数是<strong>特权操作</strong>，只能在内核态完成：</p>
@@ -177,7 +177,7 @@
 
 <h3>二、综合题</h3>
 <h4>1. 进程管理与处理机调度（40 分）</h4>
-<details class="dati"><summary><span class="dati-no">1(1)</span><span class="dati-title">调度算法的设计</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>参考答案：多级反馈队列（MLFQ）+ 抢占式调度</strong></p>
+<details class="dati"><summary><span class="dati-no">1(1)</span><span class="dati-title">调度算法的设计</span><span class="dati-tag">第 3 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 3 章 · 处理机调度　调度算法选型：MLFQ 的参数设计</span><span class="dati-kp-go"><a href="ch03.html">处理机调度</a> →</span></div><p><strong>参考答案：多级反馈队列（MLFQ）+ 抢占式调度</strong></p>
 <p><strong>设计思想</strong>：系统里同时跑两类进程——计算密集型要的是"一次多给点 CPU"，I/O 密集型要的是"尽快拿到 CPU 去发起 I/O"。用一套固定时间片伺候不了两种人，所以按"优先级 + 时间片"分层：</p>
 <ul>
 <li>设 3～4 个就绪队列 Q1、Q2、Q3，<strong>优先级依次降低</strong>，<strong>时间片依次增大</strong>（如 10ms、20ms、40ms）；</li>
@@ -211,7 +211,7 @@
 <p><strong>要达到的目的</strong>：在<strong>响应时间</strong>（对 I/O 型）和<strong>吞吐量、CPU 利用率</strong>（对计算型）之间取得平衡，同时保证<strong>不饿死</strong>任何一类进程。</p>
 <p><strong>踩分点</strong>：给出具体算法与参数（4 分）、说明两类进程分别怎么被照顾（4 分）、点明"响应时间 + 吞吐量 + 不饿死"三个目标（2 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(2)</span><span class="dati-title">与其它算法比较</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>能，而且明显更好。</strong> 逐个对比：</p>
+<details class="dati"><summary><span class="dati-no">1(2)</span><span class="dati-title">与其它算法比较</span><span class="dati-tag">第 3 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 3 章 · 处理机调度　各调度算法的适用场景与短板</span><span class="dati-kp-go"><a href="ch03.html">处理机调度</a> →</span></div><p><strong>能，而且明显更好。</strong> 逐个对比：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -246,7 +246,7 @@
 </ol>
 <p><strong>踩分点</strong>：说清"不需要预知时间"（2 分）、"两类进程分别受益"（2 分）、"不饿死"（1 分）。只罗列其它算法缺点而不说 MLFQ 优势的，最多 3 分。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(3)</span><span class="dati-title">调度算法会不会产生死锁</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>不会。</strong></p>
+<details class="dati"><summary><span class="dati-no">1(3)</span><span class="dati-title">调度算法会不会产生死锁</span><span class="dati-tag">第 4 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　死锁四条件；CPU 是可剥夺资源</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>不会。</strong></p>
 <p>理由要从死锁的<strong>四个必要条件</strong>看：互斥、不可剥夺、请求并保持、循环等待。而 CPU 这个资源在调度器眼里是<strong>可剥夺</strong>的：</p>
 <ul>
 <li>抢占式调度下，进程随时可能被换下 CPU，不存在"抱着 CPU 不放"的情况；</li>
@@ -256,7 +256,7 @@
 <p><strong>但要补充一句</strong>（这是拿满分的地方）：调度算法本身不会引入死锁，可<strong>系统中其它不可剥夺资源</strong>（打印机、文件锁、信号量）照样能引发死锁——那属于资源分配的问题，与调度算法无关。</p>
 <p><strong>踩分点</strong>：结论 2 分；"CPU 可剥夺 / 不构成循环等待"2 分；"其它资源仍可能死锁"1 分。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(4)</span><span class="dati-title">多进程死锁的例子</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>增加假设</strong>：系统配有一台打印机和一台扫描仪，二者都是<strong>独占设备</strong>，一次只能给一个进程用。</p>
+<details class="dati"><summary><span class="dati-no">1(4)</span><span class="dati-title">多进程死锁的例子</span><span class="dati-tag">第 4 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　死锁实例：循环等待</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>增加假设</strong>：系统配有一台打印机和一台扫描仪，二者都是<strong>独占设备</strong>，一次只能给一个进程用。</p>
 <p><strong>例子</strong>：</p>
 <ul>
 <li>进程 P1 已经<strong>占有打印机</strong>，正在申请扫描仪；</li>
@@ -266,7 +266,7 @@
 <p><strong>对照四个必要条件</strong>：① 打印机、扫描仪都是<strong>互斥</strong>资源；② 已分出去的设备<strong>不可剥夺</strong>；③ 两个进程都是<strong>占有并请求</strong>；④ 存在 P1→P2→P1 的<strong>循环等待</strong>。四条齐了，死锁成立。</p>
 <p><strong>踩分点</strong>：给出两个进程、两种独占资源（2 分）；写清"各占一个、各求对方那个"（2 分）；点明循环等待（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(5)</span><span class="dati-title">进程状态转换</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>选 I/O 密集型进程 P</strong>（它最能体现 MLFQ 的照顾）。</p>
+<details class="dati"><summary><span class="dati-no">1(5)</span><span class="dati-title">进程状态转换</span><span class="dati-tag">第 2 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 2 章 · 进程的描述与控制　五状态模型与转换条件</span><span class="dati-kp-go"><a href="ch02.html">进程的描述与控制</a> →</span></div><p><strong>选 I/O 密集型进程 P</strong>（它最能体现 MLFQ 的照顾）。</p>
 <p><strong>状态转换链</strong>：</p>
 <p>就绪 →（被调度）运行 →（发起 I/O，主动阻塞）阻塞 →（I/O 完成中断）就绪 →（再次被调度）运行 → …… → 终止</p>
 <div class="table-wrap"><table>
@@ -306,7 +306,7 @@
 <p><strong>注意</strong>：这个进程大部分时间在"运行 ↔ 阻塞"之间快速切换，每次占用 CPU 很短——这正是它留在高优先级队列的原因。</p>
 <p><strong>踩分点</strong>：画全五个状态（2 分）；四条转换及条件正确（2 分）；能指出 I/O 型的"短运行、频繁阻塞"特点（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(6)</span><span class="dati-title">进程同步机制的原理</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：信号量机制（PV 操作）</strong></p>
+<details class="dati"><summary><span class="dati-no">1(6)</span><span class="dati-title">进程同步机制的原理</span><span class="dati-tag">第 4 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　信号量机制与 PV 原语</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>参考答案：信号量机制（PV 操作）</strong></p>
 <p><strong>数据结构</strong>：</p>
 <pre><code class="language-c">typedef struct {
     int value;          // 信号量的值
@@ -330,7 +330,7 @@ V(S):  S.value++;
 <p><strong>能解决的两类问题</strong>：<strong>互斥</strong>（初值 1，P/V 夹住临界区）、<strong>同步</strong>（初值 0，前一个动作 V，后一个动作 P）。</p>
 <p><strong>踩分点</strong>：写出 P/V 的语义（2 分）；解释 value 的正负含义（2 分）；点明"原语不可中断"（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">1(7)</span><span class="dati-title">同步 / 互斥问题与伪代码</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>问题：生产者—消费者（有界缓冲区）</strong></p>
+<details class="dati"><summary><span class="dati-no">1(7)</span><span class="dati-title">同步 / 互斥问题与伪代码</span><span class="dati-tag">第 4 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 4 章 · 进程同步与死锁　生产者—消费者：三个信号量</span><span class="dati-kp-go"><a href="ch04.html">进程同步与死锁</a> →</span></div><p><strong>问题：生产者—消费者（有界缓冲区）</strong></p>
 <p>生产者把产品放进大小为 n 的缓冲区，消费者取走；缓冲区满时生产者必须等，空时消费者必须等；两者不能同时操作缓冲区。</p>
 <pre><code class="language-c">semaphore mutex = 1;   // 互斥访问缓冲区
 semaphore empty = n;   // 空位数
@@ -362,7 +362,7 @@ Consumer() {
 <p><strong>踩分点</strong>：三个信号量及初值（2 分）；P/V 位置正确（2 分）；说明顺序不能颠倒（1 分）。</p></div></details>
 
 <h4>2. 内存管理（35 分）</h4>
-<details class="dati"><summary><span class="dati-no">2(1)</span><span class="dati-title">内存管理方案的设计</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：请求分页存储管理 + 快表（TLB）</strong></p>
+<details class="dati"><summary><span class="dati-no">2(1)</span><span class="dati-title">内存管理方案的设计</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　分页 + 快表的方案设计</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>参考答案：请求分页存储管理 + 快表（TLB）</strong></p>
 <p><strong>方案</strong>：</p>
 <ul>
 <li>逻辑地址空间划分为大小相等的<strong>页</strong>（如 4KB），物理内存划分为同样大小的<strong>页框</strong>；</li>
@@ -396,7 +396,7 @@ Consumer() {
 <p><strong>要达到的目的</strong>：提高内存利用率、支持程序部分装入（虚拟存储）、地址变换足够快。</p>
 <p><strong>踩分点</strong>：方案要素齐全（页、页框、页表、快表）（2 分）；三点理由（2 分）；目的（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(2)</span><span class="dati-title">与其它内存管理方式的比较</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>能更好达到目的。</strong> 对比：</p>
+<details class="dati"><summary><span class="dati-no">2(2)</span><span class="dati-title">与其它内存管理方式的比较</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　连续 / 分区 / 分段 / 段页式对比</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>能更好达到目的。</strong> 对比：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -426,7 +426,7 @@ Consumer() {
 <p>分页的优势正好对症：<strong>无外部碎片</strong>（只有最后一页的内部碎片，平均半页）、<strong>离散分配</strong>便于换入换出、<strong>一次查表 + 快表</strong>速度够快。</p>
 <p><strong>踩分点</strong>：对比两种以上方式并指出其碎片/开销问题（3 分）；说明分页为何更适合本场景（2 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(3)</span><span class="dati-title">地址变换举例</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>假设</strong>：页面大小 4KB（2¹²），某进程页表为：页 0 → 块 5、页 1 → 块 8、页 2 → 块 3。</p>
+<details class="dati"><summary><span class="dati-no">2(3)</span><span class="dati-title">地址变换举例</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　分页地址变换四步</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>假设</strong>：页面大小 4KB（2¹²），某进程页表为：页 0 → 块 5、页 1 → 块 8、页 2 → 块 3。</p>
 <p><strong>求逻辑地址 0x2A5F 的物理地址</strong>：</p>
 <ol>
 <li><strong>拆地址</strong>：页大小 2¹²，所以高 20 位是页号、低 12 位是页内偏移。
@@ -438,7 +438,7 @@ Consumer() {
 <p><strong>有快表时</strong>：先查 TLB，命中则直接得到块号、省一次访存；未命中才查内存页表，并把该表项<strong>装入快表</strong>。</p>
 <p><strong>踩分点</strong>：拆分页号与偏移（2 分）；查表得块号（1 分）；拼出物理地址（1 分）；提到快表（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(4)</span><span class="dati-title">空闲内存空间的管理</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：位示图法（配合空闲页框链）</strong></p>
+<details class="dati"><summary><span class="dati-no">2(4)</span><span class="dati-title">空闲内存空间的管理</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　空闲内存管理：位示图</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>参考答案：位示图法（配合空闲页框链）</strong></p>
 <p>因为分页系统中<strong>页框等长</strong>，最省事的做法是每个页框用 <strong>1 个二进制位</strong>表示：</p>
 <ul>
 <li><strong>0</strong> 表示空闲，<strong>1</strong> 表示已分配；</li>
@@ -450,7 +450,7 @@ Consumer() {
 <p><strong>其它可选</strong>：空闲页框链表（实现简单但查找慢）、成组链接（适合大磁盘）。</p>
 <p><strong>踩分点</strong>：说出数据结构（位示图/链）（1 分）；0/1 含义与页框号换算公式（2 分）；分配与回收过程（1 分）；选它的理由（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(5)</span><span class="dati-title">能否实现代码共享</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>能。</strong></p>
+<details class="dati"><summary><span class="dati-no">2(5)</span><span class="dati-title">能否实现代码共享</span><span class="dati-tag">第 5 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 5 章 · 存储器管理　页式共享与可重入代码</span><span class="dati-kp-go"><a href="ch05.html">存储器管理</a> →</span></div><p><strong>能。</strong></p>
 <p><strong>实现方式</strong>：把同一份代码（如编辑器、编译器的可执行代码）放在<strong>同一个物理页框</strong>里，然后让多个进程的<strong>页表项指向这个相同的物理块号</strong>。</p>
 <ul>
 <li>该页在页表项中标记为<strong>只读</strong>（代码段本身是可重入的，不允许被修改）；</li>
@@ -460,7 +460,7 @@ Consumer() {
 <p><strong>补充</strong>：这种"按页共享"比"按段共享"别扭一些（一个函数可能跨好几页，页里还可能混着别的数据），所以如果要大量共享，<strong>分段或段页式</strong>更自然——这也是分页最主要的短板。</p>
 <p><strong>踩分点</strong>：明确"能"（1 分）；共享页框 + 页表指向同一块（2 分）；只读 / 可重入（1 分）；指出分页共享不如分段方便（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(6)</span><span class="dati-title">能否支持虚拟存储器</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>基本分页本身不支持，但稍加修改就能支持。</strong></p>
+<details class="dati"><summary><span class="dati-no">2(6)</span><span class="dati-title">能否支持虚拟存储器</span><span class="dati-tag">第 6 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 6 章 · 虚拟存储器　请求分页：页表项扩充与缺页中断</span><span class="dati-kp-go"><a href="ch06.html">虚拟存储器</a> →</span></div><p><strong>基本分页本身不支持，但稍加修改就能支持。</strong></p>
 <p><strong>原方案缺什么</strong>：普通页表只有"页号 → 块号"，没有"这一页在不在内存"的信息，也没有缺页处理机构，进程必须<strong>一次性全部装入</strong>。</p>
 <p><strong>修改方案（改成请求分页）</strong>：</p>
 <ol>
@@ -472,7 +472,7 @@ Consumer() {
 <p>这样进程只需装入部分页就能运行，访问到不在内存的页时动态调入——<strong>虚拟存储器</strong>就实现了。</p>
 <p><strong>踩分点</strong>：先答"基本分页不支持"（1 分）；页表项四个新字段（2 分）；缺页中断 + 置换（2 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">2(7)</span><span class="dati-title">选择换出页要考虑的因素</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>五个因素</strong>：</p>
+<details class="dati"><summary><span class="dati-no">2(7)</span><span class="dati-title">选择换出页要考虑的因素</span><span class="dati-tag">第 6 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 6 章 · 虚拟存储器　页面置换的取舍因素</span><span class="dati-kp-go"><a href="ch06.html">虚拟存储器</a> →</span></div><p><strong>五个因素</strong>：</p>
 <ol>
 <li><strong>访问位 / 最近使用情况</strong>——优先换出"最久没被访问"的页（LRU 思想），因为它马上又被访问的概率最低，能把缺页率压下来。</li>
 <li><strong>修改位</strong>——优先换出<strong>没被修改</strong>的页：没改过的页磁盘上还有副本，直接丢弃即可；改过的必须先写回，多一次磁盘 I/O。</li>
@@ -484,7 +484,7 @@ Consumer() {
 <p><strong>踩分点</strong>：答出访问位、修改位两个核心因素（2 分）；再补 2～3 个因素（2 分）；给出"降低缺页率"这个总目标（1 分）。</p></div></details>
 
 <h4>3. 文件系统（15 分）</h4>
-<details class="dati"><summary><span class="dati-no">3(1)</span><span class="dati-title">文件物理结构的设计</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：索引结构（混合索引）</strong></p>
+<details class="dati"><summary><span class="dati-no">3(1)</span><span class="dati-title">文件物理结构的设计</span><span class="dati-tag">第 9 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 9 章 · 磁盘存储器管理　文件物理结构：混合索引</span><span class="dati-kp-go"><a href="ch09.html">磁盘存储器管理</a> →</span></div><p><strong>参考答案：索引结构（混合索引）</strong></p>
 <p><strong>方案</strong>：为每个文件设一个<strong>索引结点（inode）</strong>，其中放若干<strong>直接地址项</strong> + <strong>一级间接</strong> + <strong>二级间接</strong>（必要时再加三级）。小文件用直接项就能定位全部块；大文件逐级启用间接项。</p>
 <p><strong>设计理由</strong>：</p>
 <div class="table-wrap"><table>
@@ -513,7 +513,7 @@ Consumer() {
 <p><strong>要达到的目的</strong>：兼顾"随机访问 + 易扩展 + 无外部碎片"，这对同时跑两类进程的通用系统最合适。</p>
 <p><strong>踩分点</strong>：给出索引/混合索引方案（2 分）；随机访问与可扩展两点理由（2 分）；与连续/链接的对比（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">3(2)</span><span class="dati-title">空闲盘块的组织方式</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：位示图法</strong>（若磁盘很大，可用<strong>成组链接法</strong>）</p>
+<details class="dati"><summary><span class="dati-no">3(2)</span><span class="dati-title">空闲盘块的组织方式</span><span class="dati-tag">第 9 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 9 章 · 磁盘存储器管理　空闲盘块管理：位示图 / 成组链接</span><span class="dati-kp-go"><a href="ch09.html">磁盘存储器管理</a> →</span></div><p><strong>参考答案：位示图法</strong>（若磁盘很大，可用<strong>成组链接法</strong>）</p>
 <p><strong>方案</strong>：每个盘块用 1 个二进制位表示，0 空闲、1 占用；位示图常驻内存。</p>
 <ul>
 <li><strong>分配</strong>：顺序扫描位示图找 0 位 → 块号 b = 字号 × 字长 + 位号 → 置 1 → 把该块分配给文件，并把块号写入索引结点；</li>
@@ -523,7 +523,7 @@ Consumer() {
 <p><strong>成组链接法</strong>（UNIX 采用）：把空闲块分组，每组第一块记录下一组的块号和数量，内存只保留当前组，适合<strong>超大磁盘</strong>，比位示图更省内存。</p>
 <p><strong>踩分点</strong>：给出组织方式（1 分）；位示图 0/1 语义与块号换算（2 分）；分配与回收过程（1 分）；说明为什么快（1 分）。</p></div></details>
 
-<details class="dati"><summary><span class="dati-no">3(3)</span><span class="dati-title">目录及其组织方式</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：树形目录 + 索引结点（inode）+ 目录项瘦身</strong></p>
+<details class="dati"><summary><span class="dati-no">3(3)</span><span class="dati-title">目录及其组织方式</span><span class="dati-tag">第 8 章</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 8 章 · 文件系统　目录结构、目录项与 inode</span><span class="dati-kp-go"><a href="ch08.html">文件系统</a> →</span></div><p><strong>参考答案：树形目录 + 索引结点（inode）+ 目录项瘦身</strong></p>
 <p><strong>方案</strong>：</p>
 <ol>
 <li><strong>树形目录</strong>：根目录 → 子目录 → 文件，支持按路径查找，便于分类和多用户隔离；</li>
