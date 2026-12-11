@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真题：2025-2026 A 卷 · 操作系统期末讲义</title>
+<meta name="description" content="河南理工大学 2025-2026 学年第一学期《操作系统》A 卷电子版与逐题解析。">
+<meta name="theme-color" content="#0f201d">
+<script>
+(function(){try{var s=localStorage.getItem('os-book-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/os.css">
+</head>
+<body data-page="exam">
+<div class="reading-bar"><span id="readbar"></span></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="7" y="9" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 32h12M20 27v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.5 14h6M11.5 18h10M11.5 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="16" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>操作系统 · 期末讲义</strong><small>OS FINAL REVIEW</small></span>
+    </a>
+    <button class="side-close" id="side-close" aria-label="关闭目录">✕</button>
+  </div>
+  <nav class="side-nav">
+      <div class="nav-label">复习路线</div>
+      <a class="nav-link" href="index.html"><span class="nav-num">00</span><span>课程总览</span></a>
+      <a class="nav-link" href="ch01.html"><span class="nav-num">01</span><span>操作系统引论</span></a>
+      <a class="nav-link" href="ch02.html"><span class="nav-num">02</span><span>进程的描述与控制</span></a>
+      <a class="nav-link" href="ch03.html"><span class="nav-num">03</span><span>处理机调度</span></a>
+      <a class="nav-link" href="ch04.html"><span class="nav-num">04</span><span>进程同步与死锁</span></a>
+      <a class="nav-link" href="ch05.html"><span class="nav-num">05</span><span>存储器管理</span></a>
+      <a class="nav-link" href="ch06.html"><span class="nav-num">06</span><span>虚拟存储器</span></a>
+      <a class="nav-link" href="ch07.html"><span class="nav-num">07</span><span>输入输出系统</span></a>
+      <a class="nav-link" href="ch08.html"><span class="nav-num">08</span><span>文件系统</span></a>
+      <a class="nav-link" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
+      <div class="nav-label">工具</div>
+      <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="dati.html"><span class="nav-num">✎</span><span>大题精练</span><span class="nav-tag">20</span></a>
+      <a class="nav-link is-active" href="exam.html"><span class="nav-num">卷</span><span>A 卷真题</span></a>
+      <a class="nav-link" href="mock.html"><span class="nav-num">✍</span><span>模拟卷 B</span></a>
+      <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
+    <a class="side-link" href="../index.html">返回学科入口 <span>OPEN ↗</span></a>
+    <a class="side-link" href="../mysql/index.html">MySQL 复习 <span>OPEN ↗</span></a>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" id="menu-btn" aria-label="打开目录" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs">操作系统 · 期末讲义 <span>/</span> <strong class="crumb-tail">真题：2025-2026 A 卷</strong></div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="bank.html">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>真题题库</span>
+      </a>
+      <button class="icon-btn" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="切换深色模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page prose wide">
+<section class="hero" style="padding-bottom:24px;margin-bottom:22px">
+  <span class="kicker">Exam paper · 2025–2026 学年第一学期 A 卷</span>
+  <h1>真题：操作系统 A 卷</h1>
+  <p>河南理工大学 2025–2026 学年第一学期《操作系统》试卷（A 卷），闭卷，占学生总评成绩 60%。整卷只有两道判断改错和三道<b>设计型</b>大题——不考死算，考你能不能说清楚"为什么这么设计"。</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="#paper">先读卷面</a>
+    <a class="btn btn-secondary" href="#analysis">直接看解析</a>
+    <a class="btn btn-secondary" href="mock.html">做模拟卷</a>
+  </div>
+</section>
+
+<div class="callout callout-key">
+<p><span class="callout-title">这张卷子告诉你的三件事</span></p>
+<ol>
+<li><strong>题型只有两类</strong>：判断改错 2×5 分 + 综合题 90 分，没有选择题、没有填空。</li>
+<li><strong>综合题是"设计题"</strong>：给你一个场景（同时跑计算密集型和 I/O 密集型进程），让你设计调度、内存、文件系统，然后追问"为什么这么设计""能不能达到目的""会不会死锁"。</li>
+<li><strong>分值分布</strong>：进程与调度 40 分、内存 35 分、文件 15 分。<strong>前两题占了 75 分。</strong></li>
+</ol>
+</div>
+<h2 id="paper">一、卷面原文</h2>
+<div class="paper">
+<div class="paper-head">
+<div class="paper-school">河南理工大学　2025–2026 学年第一学期</div>
+<div class="paper-title">《操作系统》试卷（A 卷）</div>
+</div>
+<div class="paper-meta">
+  <span>考试方式：<b>闭卷</b></span>
+  <span>本试卷分数占学生总评成绩比例：<b>60%</b></span>
+  <span>满分：<b>100 分</b></span>
+</div>
+<h3>一、判断改错题（每小题 5 分，共 10 分）</h3>
+<p><strong>1.</strong> 设备分配的过程既可以是先分配设备，再分配设备控制器，最后分配通道，也可以是先分配通道，再分配设备控制器，最后分配设备。</p>
+<p><strong>2.</strong> 系统调用不需要切换到内核态就可以执行。</p>
+<h3>二、综合题（共三小题，90 分）</h3>
+<blockquote>
+<p>一台计算机要运行<strong>计算密集型进程</strong>和 <strong>I/O 密集型进程</strong>，现在需要为这台计算机设计操作系统，请以此为前提作答下列 3 题。</p>
+</blockquote>
+<h4>1.（40 分）</h4>
+<p>请你设计操作系统中的<strong>进程管理功能</strong>和<strong>处理机调度功能</strong>，并根据设计结果作答下列小题：</p>
+<ol>
+<li>请为这个系统设计调度算法，阐明设计思想、设计理由以及这个设计要达到的目的。（10 分）</li>
+<li>与其它算法相比，（1）的方案能否更好地达到（1）中的设计目的？为什么？（5 分）</li>
+<li>请问（1）的算法在调度进程时是否会产生死锁？为什么？（5 分）</li>
+<li>请在题设条件下列举一个多进程处于死锁的例子，可根据需要增加假设条件。（5 分）</li>
+<li>请根据（1）的设计结果，选择一个计算密集型进程或者 I/O 密集型进程，分析它的状态转换关系并给出转换条件（可根据需要增加假设条件）。（5 分）</li>
+<li>系统中的进程之间因资源竞争或协作不可避免地会有同步需求，请给出一种可以用来实现进程间同步的机制，并详细阐述这种机制的原理。（5 分）</li>
+<li>请给出一个同步 / 互斥问题，利用（5）中的机制解决这个问题，并写出伪代码。（5 分）</li>
+</ol>
+<h4>2.（35 分）</h4>
+<p>请你为这个系统设计<strong>内存管理功能</strong>，并作答下列小题：</p>
+<ol>
+<li>请为这个系统设计合理的内存管理方式，阐述你的设计方案、设计理由以及这个设计要达到的目的。（5 分）</li>
+<li>与其它内存管理方式相比，（1）中方案能否更好地达到（1）中的目的？为什么？（5 分）</li>
+<li>请举例说明这个方案的<strong>地址变换</strong>，可根据需要进行假设。（5 分）</li>
+<li>根据（1）的方案，空闲的内存空间应该怎样管理，请具体阐述。（5 分）</li>
+<li>请问（1）中的设计方案能否实现<strong>代码共享</strong>？如果不能实现代码共享，请分析原因；如果能实现，请阐述实现方式。（5 分）</li>
+<li>请问（1）中的方案能否支持实现<strong>虚拟存储器</strong>？如果支持，请阐述具体的实现方式；如果不支持，请对（1）中的方案做适当的修改使得在它基础上能够实现虚拟存储器，并阐述修改后虚拟存储器的实现方案。（5 分）</li>
+<li>虚拟存储器的核心是内外存信息置换，你认为应该根据哪些<strong>因素</strong>选择换出内存的信息，并阐明理由。（5 分）</li>
+</ol>
+<h4>3.（15 分）</h4>
+<p>请为该计算机设计<strong>文件系统</strong>，并作答下列小题：</p>
+<ol>
+<li>请为文件设计合理的<strong>物理结构</strong>，并阐述设计方案、设计理由和要达到的目的。（5 分）</li>
+<li>文件要在磁盘进行持久存储，磁盘存储空间以盘块为单位进行管理。请以（1）的设计结果为前提，同时兼顾快速分配和回收磁盘块，设计一种<strong>空闲盘块组织方式</strong>，并阐述依据这种方式分配和回收盘块的过程。（5 分）</li>
+<li>文件目录对提高文件查找速度至关重要，请为这个文件系统设计<strong>目录及其组织方式</strong>，并详细阐述。（5 分）</li>
+</ol>
+</div>
+<div class="callout callout-note">
+<p><span class="callout-title">卷面小笔误</span></p>
+<p>第 1 大题第（7）小问写的是"利用（5）中的机制"，但（5）是进程状态转换，（6）才是同步机制。按上下文，这里应为"利用（6）中的机制"。答题时按（6）写即可。</p>
+</div>
+<h2 id="analysis">二、逐题解析</h2>
+<div class="callout callout-tip">
+<p><span class="callout-title">判分逻辑</span></p>
+<p>设计题没有唯一答案，老师看的是三样东西：<strong>方案说清楚了吗</strong>（选了哪个算法、参数怎么定）、<strong>理由站得住吗</strong>（为什么它适合这个场景）、<strong>追问答上了吗</strong>（对比、死锁、地址变换这些"考你到底懂不懂"的小问）。所以每题都按「方案 → 理由 → 追问」三段来写。</p>
+</div>
+<h3>一、判断改错题</h3>
+<details class="dati"><summary><span class="dati-no">判断 1</span><span class="dati-title">设备分配的顺序</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>原题</strong>：设备分配的过程既可以是先分配设备，再分配设备控制器，最后分配通道，也可以是先分配通道，再分配设备控制器，最后分配设备。</p>
+<p><strong>判断：错误。</strong></p>
+<p><strong>改正</strong>：设备分配必须按「<strong>先分配设备 → 再分配设备控制器 → 最后分配通道</strong>」的顺序自上而下进行，<strong>不能颠倒</strong>。</p>
+<p><strong>理由</strong>：系统设备表 SDT 里的每一项指向设备控制表 DCT，DCT 再指向控制器控制表 COCT，COCT 再指向通道控制表 CHCT——数据结构本身就是<strong>单向链</strong>。分配时只能顺着这条链往下走：先拿到设备，才知道它挂在哪个控制器上；拿到控制器，才知道它挂在哪个通道上。</p>
+<p>反过来"先分通道再分设备"行不通：通道不知道要为哪个设备服务，而且一旦后面的设备分配失败，前面已经分出去的通道和控制器<strong>无法回滚</strong>，会白白占用资源。</p>
+<p><strong>踩分点</strong>：判断 2 分；"不能颠倒 + 正确顺序"2 分；"数据结构单向链 / 失败要回滚"1 分。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">判断 2</span><span class="dati-title">系统调用与内核态</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>原题</strong>：系统调用不需要切换到内核态就可以执行。</p>
+<p><strong>判断：错误。</strong></p>
+<p><strong>改正</strong>：系统调用<strong>必须</strong>从用户态切换到内核态（通过陷入 trap）才能执行，执行完毕再返回用户态。</p>
+<p><strong>理由</strong>：系统调用是用户程序请求操作系统服务的<strong>唯一入口</strong>，它要执行的代码（文件读写、进程创建、设备操作）绝大多数是<strong>特权操作</strong>，只能在内核态完成：</p>
+<ol>
+<li>用户程序执行一条<strong>陷入指令</strong>（trap），CPU 保存现场并把 PSW 的状态位改成核心态；</li>
+<li>跳转到内核中对应的系统调用处理程序执行；</li>
+<li>执行完毕后恢复现场，把 PSW 改回用户态，返回用户程序。</li>
+</ol>
+<p><strong>踩分点</strong>：判断 2 分；"必须切换 + 陷入指令"2 分；"特权操作只能在内核态"1 分。</p></div></details>
+
+<h3>二、综合题</h3>
+<h4>1. 进程管理与处理机调度（40 分）</h4>
+<details class="dati"><summary><span class="dati-no">1(1)</span><span class="dati-title">调度算法的设计</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><p><strong>参考答案：多级反馈队列（MLFQ）+ 抢占式调度</strong></p>
+<p><strong>设计思想</strong>：系统里同时跑两类进程——计算密集型要的是"一次多给点 CPU"，I/O 密集型要的是"尽快拿到 CPU 去发起 I/O"。用一套固定时间片伺候不了两种人，所以按"优先级 + 时间片"分层：</p>
+<ul>
+<li>设 3～4 个就绪队列 Q1、Q2、Q3，<strong>优先级依次降低</strong>，<strong>时间片依次增大</strong>（如 10ms、20ms、40ms）；</li>
+<li>新进程一律进入 <strong>Q1</strong> 队尾；</li>
+<li>同一队列内按 <strong>时间片轮转</strong>，只有高优先级队列全空时才调度低优先级队列；</li>
+<li>进程用完整个时间片仍未结束，就<strong>降一级</strong>到下一个队列；如果是<strong>主动阻塞</strong>（发起 I/O）而让出 CPU，则<strong>保留在原队列</strong>（这是照顾 I/O 密集型的关键）；</li>
+<li>低优先级队列里等太久的进程，用<strong>老化</strong>逐步提升优先级，防止饿死。</li>
+</ul>
+<p><strong>设计理由</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>进程类型</th>
+<th>需求</th>
+<th>MLFQ 怎么满足</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I/O 密集型</td>
+<td>尽快响应、占用 CPU 时间短</td>
+<td>留在高优先级队列，很快被调度到；一发起 I/O 就主动让出</td>
+</tr>
+<tr>
+<td>计算密集型</td>
+<td>单次调度时间长，少切换</td>
+<td>降到低优先级队列后时间片变大，切换开销被摊薄</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>要达到的目的</strong>：在<strong>响应时间</strong>（对 I/O 型）和<strong>吞吐量、CPU 利用率</strong>（对计算型）之间取得平衡，同时保证<strong>不饿死</strong>任何一类进程。</p>
+<p><strong>踩分点</strong>：给出具体算法与参数（4 分）、说明两类进程分别怎么被照顾（4 分）、点明"响应时间 + 吞吐量 + 不饿死"三个目标（2 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">1(2)</span><span class="dati-title">与其它算法比较</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>能，而且明显更好。</strong> 逐个对比：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>算法</th>
+<th>短板</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FCFS</td>
+<td>非抢占，一个长计算进程会把后面所有 I/O 进程堵死，响应极差</td>
+</tr>
+<tr>
+<td>SJF</td>
+<td>要<strong>预知运行时间</strong>（实际做不到）；长计算进程可能<strong>饿死</strong></td>
+</tr>
+<tr>
+<td>时间片轮转（RR）</td>
+<td>所有进程一刀切，计算型进程被切得太碎、切换开销大；I/O 型也没占到便宜</td>
+</tr>
+<tr>
+<td>单纯优先级</td>
+<td>要预先定优先级，且低优先级会饿死</td>
+</tr>
+</tbody>
+</table></div>
+<p>MLFQ 的不可替代之处：</p>
+<ol>
+<li><strong>不需要预知运行时间</strong>——靠"用完时间片就降级"把长短自动区分开，这是它比 SJF 实用的根本原因；</li>
+<li><strong>同时照顾两类进程</strong>——I/O 型靠"留在高优先级 + 主动让出"获得快响应，计算型靠"降级 + 时间片变大"获得长片；</li>
+<li><strong>不会饿死</strong>——最终所有进程都会下沉到最低队列，配合老化一定能被调度。</li>
+</ol>
+<p><strong>踩分点</strong>：说清"不需要预知时间"（2 分）、"两类进程分别受益"（2 分）、"不饿死"（1 分）。只罗列其它算法缺点而不说 MLFQ 优势的，最多 3 分。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">1(3)</span><span class="dati-title">调度算法会不会产生死锁</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>不会。</strong></p>
+<p>理由要从死锁的<strong>四个必要条件</strong>看：互斥、不可剥夺、请求并保持、循环等待。而 CPU 这个资源在调度器眼里是<strong>可剥夺</strong>的：</p>
+<ul>
+<li>抢占式调度下，进程随时可能被换下 CPU，不存在"抱着 CPU 不放"的情况；</li>
+<li>进程<strong>不会在占用 CPU 的同时去申请 CPU</strong>，所以不可能形成"进程—CPU"的循环等待链；</li>
+<li>调度器本身是一个<strong>原子操作</strong>（关中断执行），不会在执行到一半时被别的进程卡住。</li>
+</ul>
+<p><strong>但要补充一句</strong>（这是拿满分的地方）：调度算法本身不会引入死锁，可<strong>系统中其它不可剥夺资源</strong>（打印机、文件锁、信号量）照样能引发死锁——那属于资源分配的问题，与调度算法无关。</p>
+<p><strong>踩分点</strong>：结论 2 分；"CPU 可剥夺 / 不构成循环等待"2 分；"其它资源仍可能死锁"1 分。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">1(4)</span><span class="dati-title">多进程死锁的例子</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>增加假设</strong>：系统配有一台打印机和一台扫描仪，二者都是<strong>独占设备</strong>，一次只能给一个进程用。</p>
+<p><strong>例子</strong>：</p>
+<ul>
+<li>进程 P1 已经<strong>占有打印机</strong>，正在申请扫描仪；</li>
+<li>进程 P2 已经<strong>占有扫描仪</strong>，正在申请打印机；</li>
+<li>两台设备都被占用，两个进程都在等对方释放 → <strong>循环等待</strong> → 死锁。</li>
+</ul>
+<p><strong>对照四个必要条件</strong>：① 打印机、扫描仪都是<strong>互斥</strong>资源；② 已分出去的设备<strong>不可剥夺</strong>；③ 两个进程都是<strong>占有并请求</strong>；④ 存在 P1→P2→P1 的<strong>循环等待</strong>。四条齐了，死锁成立。</p>
+<p><strong>踩分点</strong>：给出两个进程、两种独占资源（2 分）；写清"各占一个、各求对方那个"（2 分）；点明循环等待（1 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">1(5)</span><span class="dati-title">进程状态转换</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>选 I/O 密集型进程 P</strong>（它最能体现 MLFQ 的照顾）。</p>
+<p><strong>状态转换链</strong>：</p>
+<p>就绪 →（被调度）运行 →（发起 I/O，主动阻塞）阻塞 →（I/O 完成中断）就绪 →（再次被调度）运行 → …… → 终止</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>转换</th>
+<th>触发条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建 → 就绪</td>
+<td>进程创建完成，PCB 初始化并加入就绪队列</td>
+</tr>
+<tr>
+<td>就绪 → 运行</td>
+<td>调度器选中它（位于高优先级队列且有 CPU 空闲）</td>
+</tr>
+<tr>
+<td>运行 → 阻塞</td>
+<td>进程<strong>主动</strong>发起 I/O 请求（或 P 操作失败）</td>
+</tr>
+<tr>
+<td>阻塞 → 就绪</td>
+<td>I/O 完成，设备发中断，被唤醒</td>
+</tr>
+<tr>
+<td>运行 → 就绪</td>
+<td><strong>时间片用完</strong>被抢占（MLFQ 中会被降级）</td>
+</tr>
+<tr>
+<td>运行 → 终止</td>
+<td>进程正常结束或异常退出</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>注意</strong>：这个进程大部分时间在"运行 ↔ 阻塞"之间快速切换，每次占用 CPU 很短——这正是它留在高优先级队列的原因。</p>
+<p><strong>踩分点</strong>：画全五个状态（2 分）；四条转换及条件正确（2 分）；能指出 I/O 型的"短运行、频繁阻塞"特点（1 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">1(6)</span><span class="dati-title">进程同步机制的原理</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：信号量机制（PV 操作）</strong></p>
+<p><strong>数据结构</strong>：</p>
+<pre><code class="language-c">typedef struct {
+    int value;          // 信号量的值
+    struct process *L;  // 指向等待队列
+} semaphore;
+</code></pre>
+<p><strong>两个原语</strong>（都不可中断）：</p>
+<pre><code class="language-c">P(S):  S.value--;
+       if (S.value &lt; 0) { 把当前进程插入 S.L; block(当前进程); }
+
+V(S):  S.value++;
+       if (S.value &lt;= 0) { 从 S.L 取出一个进程; wakeup(该进程); }
+</code></pre>
+<p><strong>原理</strong>：</p>
+<ul>
+<li>信号量的<strong>值</strong>表示"当前可用的资源数"：初值为 1 表示一个临界资源，初值为 n 表示 n 个；</li>
+<li><strong>P 操作是"申请"</strong>：先减 1，减完如果变成负数，说明资源不够，进程阻塞自己并进等待队列（负数的绝对值就是等待队列里的进程数）；</li>
+<li><strong>V 操作是"释放"</strong>：先加 1，加完如果 ≤ 0，说明有人在等，唤醒其中一个；</li>
+<li>因为 P/V 都是<strong>原语</strong>（执行期间屏蔽中断），"判断 + 修改 + 阻塞"不会被打断，所以能保证互斥和同步的正确性。</li>
+</ul>
+<p><strong>能解决的两类问题</strong>：<strong>互斥</strong>（初值 1，P/V 夹住临界区）、<strong>同步</strong>（初值 0，前一个动作 V，后一个动作 P）。</p>
+<p><strong>踩分点</strong>：写出 P/V 的语义（2 分）；解释 value 的正负含义（2 分）；点明"原语不可中断"（1 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">1(7)</span><span class="dati-title">同步 / 互斥问题与伪代码</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>问题：生产者—消费者（有界缓冲区）</strong></p>
+<p>生产者把产品放进大小为 n 的缓冲区，消费者取走；缓冲区满时生产者必须等，空时消费者必须等；两者不能同时操作缓冲区。</p>
+<pre><code class="language-c">semaphore mutex = 1;   // 互斥访问缓冲区
+semaphore empty = n;   // 空位数
+semaphore full  = 0;   // 产品数
+
+Producer() {
+    while (1) {
+        produce(item);
+        P(empty);          // 先申请空位（资源信号量）
+        P(mutex);          // 再申请缓冲区使用权（互斥信号量）
+        put(item);
+        V(mutex);
+        V(full);
+    }
+}
+
+Consumer() {
+    while (1) {
+        P(full);
+        P(mutex);
+        item = get();
+        V(mutex);
+        V(empty);
+        consume(item);
+    }
+}
+</code></pre>
+<p><strong>为什么必须先 P(empty) 再 P(mutex)</strong>：如果反过来，消费者可能占着 mutex 在等产品，生产者拿着产品在等 mutex，两人互等 → <strong>死锁</strong>。这一条几乎是这道题的必答点。</p>
+<p><strong>踩分点</strong>：三个信号量及初值（2 分）；P/V 位置正确（2 分）；说明顺序不能颠倒（1 分）。</p></div></details>
+
+<h4>2. 内存管理（35 分）</h4>
+<details class="dati"><summary><span class="dati-no">2(1)</span><span class="dati-title">内存管理方案的设计</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：请求分页存储管理 + 快表（TLB）</strong></p>
+<p><strong>方案</strong>：</p>
+<ul>
+<li>逻辑地址空间划分为大小相等的<strong>页</strong>（如 4KB），物理内存划分为同样大小的<strong>页框</strong>；</li>
+<li>每个进程一张<strong>页表</strong>，记录"页号 → 物理块号"；</li>
+<li>设置<strong>快表</strong>（相联存储器）缓存最近用过的页表项；</li>
+<li>页表项中带<strong>状态位（存在位）、访问位、修改位、外存地址</strong>，配合缺页中断实现请求调页。</li>
+</ul>
+<p><strong>设计理由</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>分页怎么满足</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>两类进程共存、内存要装得下</td>
+<td>离散分配，<strong>无外部碎片</strong>，内存利用率高</td>
+</tr>
+<tr>
+<td>I/O 密集型要快</td>
+<td>地址变换由硬件完成（MMU），快表命中只需一次访存</td>
+</tr>
+<tr>
+<td>程序可能比内存大</td>
+<td>页表项加状态位，天然支持虚拟存储</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>要达到的目的</strong>：提高内存利用率、支持程序部分装入（虚拟存储）、地址变换足够快。</p>
+<p><strong>踩分点</strong>：方案要素齐全（页、页框、页表、快表）（2 分）；三点理由（2 分）；目的（1 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">2(2)</span><span class="dati-title">与其它内存管理方式的比较</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>能更好达到目的。</strong> 对比：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单一连续 / 固定分区</td>
+<td>只能跑一道或固定几道，<strong>内部碎片</strong>严重，装不下多个大进程</td>
+</tr>
+<tr>
+<td>动态分区</td>
+<td>会产生<strong>外部碎片</strong>，需要"紧凑"来收拾，代价是搬移大量数据；且<strong>不能离散分配</strong>，无法支持虚拟存储</td>
+</tr>
+<tr>
+<td>分段</td>
+<td>按逻辑划分，便于共享，但段长不等 → 仍有<strong>外部碎片</strong>，且段表查询开销大于页表</td>
+</tr>
+<tr>
+<td>段页式</td>
+<td>兼具两者优点，但地址变换要<strong>查两次表</strong>（段表 + 页表），一次访存变成三次，对 I/O 密集型不利</td>
+</tr>
+</tbody>
+</table></div>
+<p>分页的优势正好对症：<strong>无外部碎片</strong>（只有最后一页的内部碎片，平均半页）、<strong>离散分配</strong>便于换入换出、<strong>一次查表 + 快表</strong>速度够快。</p>
+<p><strong>踩分点</strong>：对比两种以上方式并指出其碎片/开销问题（3 分）；说明分页为何更适合本场景（2 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">2(3)</span><span class="dati-title">地址变换举例</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>假设</strong>：页面大小 4KB（2¹²），某进程页表为：页 0 → 块 5、页 1 → 块 8、页 2 → 块 3。</p>
+<p><strong>求逻辑地址 0x2A5F 的物理地址</strong>：</p>
+<ol>
+<li><strong>拆地址</strong>：页大小 2¹²，所以高 20 位是页号、低 12 位是页内偏移。
+   0x2A5F = <code>0010 1010 0101 1111</code> → 页号 = <strong>2</strong>，偏移 = <code>0xA5F</code> = 2655。</li>
+<li><strong>越界检查</strong>：页号 2 &lt; 页表长度 3，合法。</li>
+<li><strong>查页表</strong>：页 2 → 物理块 <strong>3</strong>。</li>
+<li><strong>拼地址</strong>：3 × 4096 + 2655 = 12288 + 2655 = <strong>14943</strong>，即 <strong>0x3A5F</strong>。</li>
+</ol>
+<p><strong>有快表时</strong>：先查 TLB，命中则直接得到块号、省一次访存；未命中才查内存页表，并把该表项<strong>装入快表</strong>。</p>
+<p><strong>踩分点</strong>：拆分页号与偏移（2 分）；查表得块号（1 分）；拼出物理地址（1 分）；提到快表（1 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">2(4)</span><span class="dati-title">空闲内存空间的管理</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：位示图法（配合空闲页框链）</strong></p>
+<p>因为分页系统中<strong>页框等长</strong>，最省事的做法是每个页框用 <strong>1 个二进制位</strong>表示：</p>
+<ul>
+<li><strong>0</strong> 表示空闲，<strong>1</strong> 表示已分配；</li>
+<li><strong>分配</strong>：顺序扫描位示图，找到为 0 的位 → 由（字号 i，位号 j）算出页框号 = i × 字长 + j → 置 1 → 分配给进程，并把块号填入页表；</li>
+<li><strong>回收</strong>：由页框号反算 i、j → 该位清 0；</li>
+<li>若要更快，可再维护一条<strong>空闲页框链</strong>，分配时直接从链头取，O(1)。</li>
+</ul>
+<p><strong>为什么选位示图</strong>：① 空间极省（1 个页框只占 1 位，4KB 页框时开销约 1/32768）；② 支持<strong>任意页框</strong>的快速分配回收；③ 能直接统计出空闲页框总数。</p>
+<p><strong>其它可选</strong>：空闲页框链表（实现简单但查找慢）、成组链接（适合大磁盘）。</p>
+<p><strong>踩分点</strong>：说出数据结构（位示图/链）（1 分）；0/1 含义与页框号换算公式（2 分）；分配与回收过程（1 分）；选它的理由（1 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">2(5)</span><span class="dati-title">能否实现代码共享</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>能。</strong></p>
+<p><strong>实现方式</strong>：把同一份代码（如编辑器、编译器的可执行代码）放在<strong>同一个物理页框</strong>里，然后让多个进程的<strong>页表项指向这个相同的物理块号</strong>。</p>
+<ul>
+<li>该页在页表项中标记为<strong>只读</strong>（代码段本身是可重入的，不允许被修改）；</li>
+<li>各进程的<strong>数据段、栈段</strong>仍然各自独立，不能共享。</li>
+</ul>
+<p><strong>前提条件</strong>：被共享的代码必须是<strong>可重入代码</strong>（Pure Code）——执行过程中不修改自身，否则一个进程改了代码会影响所有进程。</p>
+<p><strong>补充</strong>：这种"按页共享"比"按段共享"别扭一些（一个函数可能跨好几页，页里还可能混着别的数据），所以如果要大量共享，<strong>分段或段页式</strong>更自然——这也是分页最主要的短板。</p>
+<p><strong>踩分点</strong>：明确"能"（1 分）；共享页框 + 页表指向同一块（2 分）；只读 / 可重入（1 分）；指出分页共享不如分段方便（1 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">2(6)</span><span class="dati-title">能否支持虚拟存储器</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>基本分页本身不支持，但稍加修改就能支持。</strong></p>
+<p><strong>原方案缺什么</strong>：普通页表只有"页号 → 块号"，没有"这一页在不在内存"的信息，也没有缺页处理机构，进程必须<strong>一次性全部装入</strong>。</p>
+<p><strong>修改方案（改成请求分页）</strong>：</p>
+<ol>
+<li><strong>扩充页表项</strong>：增加<strong>状态位（存在位）</strong>、<strong>访问位</strong>、<strong>修改位</strong>、<strong>外存地址</strong>四个字段；</li>
+<li><strong>增加缺页中断机构</strong>：访问的页状态位为 0 时产生缺页中断，由 OS 把该页从外存调入；</li>
+<li><strong>增加地址变换机构</strong>：查表时先看状态位，为 0 就陷入内核；</li>
+<li><strong>增加页面置换算法</strong>：内存满时按 FIFO / LRU / CLOCK 选一页换出，修改位为 1 的还要写回磁盘。</li>
+</ol>
+<p>这样进程只需装入部分页就能运行，访问到不在内存的页时动态调入——<strong>虚拟存储器</strong>就实现了。</p>
+<p><strong>踩分点</strong>：先答"基本分页不支持"（1 分）；页表项四个新字段（2 分）；缺页中断 + 置换（2 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">2(7)</span><span class="dati-title">选择换出页要考虑的因素</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>五个因素</strong>：</p>
+<ol>
+<li><strong>访问位 / 最近使用情况</strong>——优先换出"最久没被访问"的页（LRU 思想），因为它马上又被访问的概率最低，能把缺页率压下来。</li>
+<li><strong>修改位</strong>——优先换出<strong>没被修改</strong>的页：没改过的页磁盘上还有副本，直接丢弃即可；改过的必须先写回，多一次磁盘 I/O。</li>
+<li><strong>该页是否正在被使用</strong>——正在做 I/O 的页、被锁定的页、内核代码页<strong>不能换出</strong>，否则会出错。</li>
+<li><strong>是否属于进程的工作集</strong>——换出工作集之外的页，对缺页率影响最小；换出工作集内的页会立刻引发抖动。</li>
+<li><strong>置换范围（局部还是全局）</strong>——局部置换只在本进程的页里挑，互不干扰但可能浪费；全局置换可以抢别人的页，灵活但可能引发连锁缺页。</li>
+</ol>
+<p><strong>理由归结成一句</strong>：置换的目标是<strong>降低缺页率、减少磁盘 I/O</strong>，所以凡是"换出后不太可能马上被用到""换出代价低"的页，优先级最高。</p>
+<p><strong>踩分点</strong>：答出访问位、修改位两个核心因素（2 分）；再补 2～3 个因素（2 分）；给出"降低缺页率"这个总目标（1 分）。</p></div></details>
+
+<h4>3. 文件系统（15 分）</h4>
+<details class="dati"><summary><span class="dati-no">3(1)</span><span class="dati-title">文件物理结构的设计</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：索引结构（混合索引）</strong></p>
+<p><strong>方案</strong>：为每个文件设一个<strong>索引结点（inode）</strong>，其中放若干<strong>直接地址项</strong> + <strong>一级间接</strong> + <strong>二级间接</strong>（必要时再加三级）。小文件用直接项就能定位全部块；大文件逐级启用间接项。</p>
+<p><strong>设计理由</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>索引结构怎么满足</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I/O 密集型进程频繁读写小块</td>
+<td><strong>支持随机访问</strong>：查一次索引就能直接定位任意块</td>
+</tr>
+<tr>
+<td>文件要能变大</td>
+<td>通过间接项<strong>易于扩展</strong>，加块只需改索引</td>
+</tr>
+<tr>
+<td>磁盘利用率</td>
+<td><strong>无外部碎片</strong>，块可任意分散</td>
+</tr>
+</tbody>
+</table></div>
+<p>对比：<strong>连续结构</strong>虽然随机访问快，但文件一扩展就可能撞上已占用的块，且产生外部碎片；<strong>链接结构</strong>扩展容易，但<strong>只能顺序访问</strong>，读第 100 块要先走完前 99 块。</p>
+<p><strong>要达到的目的</strong>：兼顾"随机访问 + 易扩展 + 无外部碎片"，这对同时跑两类进程的通用系统最合适。</p>
+<p><strong>踩分点</strong>：给出索引/混合索引方案（2 分）；随机访问与可扩展两点理由（2 分）；与连续/链接的对比（1 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">3(2)</span><span class="dati-title">空闲盘块的组织方式</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：位示图法</strong>（若磁盘很大，可用<strong>成组链接法</strong>）</p>
+<p><strong>方案</strong>：每个盘块用 1 个二进制位表示，0 空闲、1 占用；位示图常驻内存。</p>
+<ul>
+<li><strong>分配</strong>：顺序扫描位示图找 0 位 → 块号 b = 字号 × 字长 + 位号 → 置 1 → 把该块分配给文件，并把块号写入索引结点；</li>
+<li><strong>回收</strong>：由块号反算字号 i = b ÷ 字长、位号 j = b mod 字长 → 该位清 0 → 若采用连续分配还要考虑与相邻空闲块合并。</li>
+</ul>
+<p><strong>为什么兼顾了"快速"</strong>：位示图在内存里，查找和修改都是内存操作；而且它和（1）的索引结构配合得很好——索引结构本来就不要求块连续，随便挑空闲块都行。</p>
+<p><strong>成组链接法</strong>（UNIX 采用）：把空闲块分组，每组第一块记录下一组的块号和数量，内存只保留当前组，适合<strong>超大磁盘</strong>，比位示图更省内存。</p>
+<p><strong>踩分点</strong>：给出组织方式（1 分）；位示图 0/1 语义与块号换算（2 分）；分配与回收过程（1 分）；说明为什么快（1 分）。</p></div></details>
+
+<details class="dati"><summary><span class="dati-no">3(3)</span><span class="dati-title">目录及其组织方式</span><span class="dati-meta">5 分</span></summary><div class="dati-body"><p><strong>参考答案：树形目录 + 索引结点（inode）+ 目录项瘦身</strong></p>
+<p><strong>方案</strong>：</p>
+<ol>
+<li><strong>树形目录</strong>：根目录 → 子目录 → 文件，支持按路径查找，便于分类和多用户隔离；</li>
+<li><strong>目录项只存「文件名 + inode 号」</strong>，把大小、权限、地址表等描述信息全部挪到 inode 里；</li>
+<li>设置<strong>当前目录</strong>，相对路径从当前目录开始查找；</li>
+<li>若文件名很多，目录项可用<strong>哈希表或 B+ 树</strong>组织，把线性查找变成接近 O(1) 或 O(log n)。</li>
+</ol>
+<p><strong>为什么这样快</strong>：</p>
+<ul>
+<li>目录项从 64B 缩到 10B 左右，<strong>一个盘块能装的目录项从 8 个变成 50 多个</strong>——同样 256 个目录项，检索时要读的盘块从 32 块降到 6 块，平均访盘次数从 16.5 次降到 3.5 次；</li>
+<li>当前目录让相对路径变短，少走几层；</li>
+<li>哈希/B+ 树让目录内部不必线性扫描。</li>
+</ul>
+<p><strong>踩分点</strong>：树形结构（1 分）；目录项拆成"名字 + inode 号"（2 分）；说清"目录项变小 → 每块装得多 → 访盘变少"这条因果（2 分）。</p></div></details>
+
+<hr>
+<div class="callout callout-note">
+<p><span class="callout-title">这张卷子的复习启示</span></p>
+<p>整卷 90 分的设计题，其实只考了四件"能不能说清楚"的事：<strong>选型（为什么选它）</strong>、<strong>对比（为什么不选别的）</strong>、<strong>机制（它内部怎么工作）</strong>、<strong>边界（什么情况下会出问题，比如死锁、抖动、碎片）</strong>。考前把这四问套到调度、内存、文件三个模块上各过一遍，比刷一百道选择题管用。</p>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>操作系统 · 期末讲义</strong>　依河南理工大学《操作系统》慕课与汤小丹《计算机操作系统》整理。</div>
+    <div class="footer-links">
+      <a href="index.html">课程总览</a>
+      <a href="bank.html">真题题库</a>
+      <a href="cheatsheet.html">计算速查</a>
+      <a href="../index.html">学科入口</a>
+    </div>
+  </footer>
+</div>
+
+<button class="back-top" id="back-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+
+<script src="assets/os.js"></script>
+</body>
+</html>

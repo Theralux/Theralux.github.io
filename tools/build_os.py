@@ -26,6 +26,8 @@ CHAPTERS = [
 TOOLS = [
     ("bank", "Q", "真题题库"),
     ("dati", "✎", "大题精练"),
+    ("exam", "卷", "A 卷真题"),
+    ("mock", "✍", "模拟卷 B"),
     ("cheatsheet", "∑", "计算速查"),
 ]
 
@@ -336,6 +338,24 @@ def main():
         "大题精练 · 操作系统期末讲义",
         "慕课七次作业的 20 道大题，先做后看解析，覆盖引论、进程、调度、同步死锁、存储、虚拟存储与文件系统。",
         "dati", body, toc=None, wide=" wide",
+    ))
+
+    # A 卷真题
+    body, toc = render(read("exam.md"))
+    built.append(write_page(
+        os.path.join(OS_DIR, "exam.html"),
+        "真题：2025-2026 A 卷 · 操作系统期末讲义",
+        "河南理工大学 2025-2026 学年第一学期《操作系统》A 卷电子版与逐题解析。",
+        "exam", body, toc=None, wide=" wide",
+    ))
+
+    # 模拟卷
+    body, toc = render(read("mock.md"))
+    built.append(write_page(
+        os.path.join(OS_DIR, "mock.html"),
+        "模拟卷 B · 操作系统期末讲义",
+        "按 A 卷题型仿写的模拟卷：判断改错 2 题 + 设计型综合题 3 题，附计算小问与参考答案。",
+        "mock", body, toc=None, wide=" wide",
     ))
 
     # 速查
