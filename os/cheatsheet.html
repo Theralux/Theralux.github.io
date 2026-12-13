@@ -81,10 +81,10 @@
 
   <main class="page prose wide">
 <p>﻿<section class="hero" style="padding-bottom:26px;margin-bottom:26px">
-  <span class="kicker">Formula sheet · 20 张</span>
+  <span class="kicker">Formula sheet · 21 张</span>
 <br>
 <h1>计算题速查</h1></p>
-<p>六道综合题、九十分，基本都在这二十张卡片里。每张卡片给出"考场上照着写"的式子和一个最容易漏的细节。打印出来（Ctrl + P）考前十分钟过一遍。</p>
+<p>六道综合题、九十分，基本都在这二十一张卡片里。每张卡片给出"考场上照着写"的式子和一个最容易漏的细节。打印出来（Ctrl + P）考前十分钟过一遍。</p>
 <div class="hero-actions">
     <a class="btn btn-primary" href="bank.html">去刷真题</a>
     <a class="btn btn-secondary" href="#" onclick="window.print();return false;">打印这一页</a>
@@ -297,6 +297,21 @@
     <li>第二步：<strong>定位错词</strong>，只改那一个词（多/单、可/不可、并行/并发）</li>
     <li>第三步：把改后的整句重写一遍</li>
     <li>常见改错点：自动/手动、外围机/主机、抢占/非抢占、同时/分时</li>
+  </ul>
+</div>
+
+<div class="sheet">
+  <h3><span class="dot"></span>21 前趋图 → PV 代码</h3>
+  <span class="fx-line">每条边一个信号量，初值 0；前驱末尾 V，后继开头 P</span>
+  <ul>
+    <li>几条<em>出边</em>写几个 V，几条<em>入边</em>写几个 P</li>
+    <li>例：S1→S2、S1→S3、S2→S4、S3→S4 ⇒ 4 条边、4 个信号量</li>
+    <li>前趋同步初值 <b>0</b>（等事件），互斥初值 <b>1</b>（抢资源）</li>
+  </ul>
+  <span class="fx-line">P1{ S1; V(a); V(b); }　P2{ P(a); S2; V(c); }</span>
+  <span class="fx-line">P3{ P(b); S3; V(d); }　P4{ P(c); P(d); S4; }</span>
+  <ul>
+    <li>反向考法：<em>V 所在的段 → P 所在的段</em>，就是一条边</li>
   </ul>
 </div>
 
