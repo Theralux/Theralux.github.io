@@ -120,6 +120,14 @@ def preprocess(text):
                 stack.append("</div></div>")
                 i += 1
                 continue
+            if kind == "demo":
+                out.append('<div class="exam demo" markdown="1">')
+                out.append('<div class="exam-head"><span class="exam-badge">例题</span>'
+                           '<span class="exam-title">%s</span></div>' % (arg or "例题"))
+                out.append('<div class="exam-body" markdown="1">')
+                stack.append("</div></div>")
+                i += 1
+                continue
             if kind == "formula":
                 out.append('<div class="formula" markdown="1">')
                 stack.append("</div>")

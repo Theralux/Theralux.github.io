@@ -625,3 +625,7 @@ html[data-theme="dark"] .dati-tag { background: var(--tealsoft); }
   color: var(--teal2); font-family: var(--mono); font-size: 12.5px; overflow-x: auto;
 }
 html[data-theme="dark"] .fx-line { color: var(--teal); }
+
+/* 例题卡片：与真题区分色 */
+.exam.demo { border-left-color: var(--teal); }
+.exam.demo .exam-badge { background: var(--tealsoft); color: var(--teal); }
