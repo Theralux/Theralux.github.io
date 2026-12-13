@@ -24,6 +24,7 @@ CHAPTERS = [
 ]
 
 TOOLS = [
+    ("subei", "背", "考前速背"),
     ("bank", "Q", "真题题库"),
     ("dati", "✎", "大题精练"),
     ("exam", "卷", "A 卷真题"),
@@ -343,6 +344,15 @@ def main():
             "%02d %s · 操作系统期末讲义" % (num, title),
             sub, slug, body, toc=toc,
         ))
+
+    # 考前速背
+    body, toc = render(read("subei.md"))
+    built.append(write_page(
+        os.path.join(OS_DIR, "subei.html"),
+        "考前速背 · 操作系统期末讲义",
+        "严格按期末复习纲要九个专题整理的速背表，附八套综合题答题模板。",
+        "subei", body, toc=toc, wide=" wide",
+    ))
 
     # 题库
     body, toc = render(read("bank.md"))
