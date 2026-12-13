@@ -786,20 +786,15 @@ Process 同学i {
 <p>如果题目给的是<strong>隐式链接</strong>（指针存在数据块里），读第 8 块就要<strong>依次读前 8 个块</strong>，共 9 次。本题特意写"显式链接"，就是在考这个区别。</p>
 </div></div></details>
 
-<details class="dati"><summary><span class="dati-no">18</span><span class="dati-title">位示图的三问</span><span class="dati-tag">第 9 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 9 章 · 磁盘存储器管理　位示图：分配与回收</span><span class="dati-kp-go"><a href="ch09.html">磁盘存储器管理</a> →</span></div><p><strong>题目</strong>：外存盘块 1024B，用位示图管理，位示图 3 个字 × 16 位。某时刻内容如下（0 表示空闲）：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>字号 / 位号</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th></tr></thead>
-<tbody>
-<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td><b>0</b></td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
-<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td><b>0</b></td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td><b>0</b></td><td>1</td><td>1</td><td>1</td></tr>
-<tr><td>2</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td><b>0</b></td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
-</tbody>
-</table></div>
-
+<details class="dati"><summary><span class="dati-no">18</span><span class="dati-title">位示图的三问</span><span class="dati-tag">第 9 章</span><span class="dati-meta">10 分</span></summary><div class="dati-body"><div class="dati-kp"><b>考点</b><span>第 9 章 · 磁盘存储器管理　位示图：分配与回收</span><span class="dati-kp-go"><a href="ch09.html">磁盘存储器管理</a> →</span></div><p><strong>题目</strong>：外存盘块大小 1024B，用位示图管理磁盘空间。位示图共 <strong>3 个字、字长 16 位</strong>，即管理 48 个盘块，块号从 <strong>0</strong> 开始编号；每一位 0 表示空闲、1 表示占用。某时刻位示图内容如下——每个字占一行，行内 16 个 0/1 依次对应位号 0～15：</p>
+<pre><code>字 0（位号 0～15）：1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1
+字 1（位号 0～15）：1 1 1 1 1 1 0 1 1 1 1 1 0 1 1 1
+字 2（位号 0～15）：1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1
+</code></pre>
 <ol>
-<li>分析用位示图分配和回收盘块的过程；</li>
-<li>若采用<strong>连续</strong>组织，长度 3KB 的文件能否创建成功，为什么？</li>
-<li>若采用<strong>链接</strong>组织，长度 3KB 的文件能否创建成功，为什么？</li>
+<li>说明用位示图分配盘块、回收盘块的过程；</li>
+<li>若采用<strong>连续</strong>组织方式，一个长度为 3KB 的文件能否创建成功？为什么？</li>
+<li>若采用<strong>链接</strong>组织方式，同一文件能否创建成功？为什么？</li>
 </ol>
 <p><strong>解析</strong></p>
 <p><strong>空闲块一共 4 个</strong>（按块号 = 字号×16 + 位号，从 0 起编号）：<strong>8、22、28、38</strong>。</p>
