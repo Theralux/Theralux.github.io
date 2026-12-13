@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考前速背 · 操作系统期末讲义</title>
+<meta name="description" content="严格按期末复习纲要九个专题整理的速背表，附八套综合题答题模板。">
+<meta name="theme-color" content="#0f201d">
+<script>
+(function(){try{var s=localStorage.getItem('os-book-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/os.css">
+</head>
+<body data-page="subei">
+<div class="reading-bar"><span id="readbar"></span></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="7" y="9" width="26" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 32h12M20 27v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.5 14h6M11.5 18h10M11.5 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="16" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>操作系统 · 期末讲义</strong><small>OS FINAL REVIEW</small></span>
+    </a>
+    <button class="side-close" id="side-close" aria-label="关闭目录">✕</button>
+  </div>
+  <nav class="side-nav">
+      <div class="nav-label">复习路线</div>
+      <a class="nav-link" href="index.html"><span class="nav-num">00</span><span>课程总览</span></a>
+      <a class="nav-link" href="ch01.html"><span class="nav-num">01</span><span>操作系统引论</span></a>
+      <a class="nav-link" href="ch02.html"><span class="nav-num">02</span><span>进程的描述与控制</span></a>
+      <a class="nav-link" href="ch03.html"><span class="nav-num">03</span><span>处理机调度</span></a>
+      <a class="nav-link" href="ch04.html"><span class="nav-num">04</span><span>进程同步与死锁</span></a>
+      <a class="nav-link" href="ch05.html"><span class="nav-num">05</span><span>存储器管理</span></a>
+      <a class="nav-link" href="ch06.html"><span class="nav-num">06</span><span>虚拟存储器</span></a>
+      <a class="nav-link" href="ch07.html"><span class="nav-num">07</span><span>输入输出系统</span></a>
+      <a class="nav-link" href="ch08.html"><span class="nav-num">08</span><span>文件系统</span></a>
+      <a class="nav-link" href="ch09.html"><span class="nav-num">09</span><span>磁盘存储器管理</span></a>
+      <div class="nav-label">工具</div>
+      <a class="nav-link is-active" href="subei.html"><span class="nav-num">背</span><span>考前速背</span></a>
+      <a class="nav-link" href="bank.html"><span class="nav-num">Q</span><span>真题题库</span><span class="nav-tag">108</span></a>
+      <a class="nav-link" href="dati.html"><span class="nav-num">✎</span><span>大题精练</span><span class="nav-tag">20</span></a>
+      <a class="nav-link" href="exam.html"><span class="nav-num">卷</span><span>A 卷真题</span></a>
+      <a class="nav-link" href="mock.html"><span class="nav-num">✍</span><span>模拟卷 B</span></a>
+      <a class="nav-link" href="cheatsheet.html"><span class="nav-num">∑</span><span>计算速查</span></a>
+      <div class="nav-label">本章目录</div>
+      <a class="nav-link toc-link" data-target="s1" href="#s1"><span class="nav-num">·</span><span>一、操作系统引论</span></a>
+      <a class="nav-link toc-link" data-target="s2" href="#s2"><span class="nav-num">·</span><span>二、进程的描述与控制</span></a>
+      <a class="nav-link toc-link" data-target="s3" href="#s3"><span class="nav-num">·</span><span>三、处理机调度</span></a>
+      <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>四、进程同步与死锁</span></a>
+      <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>五、存储器管理</span></a>
+      <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>六、虚拟存储器</span></a>
+      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>七、输入输出系统</span></a>
+      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>八、文件系统</span></a>
+      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>九、磁盘存储器管理</span></a>
+      <a class="nav-link toc-link" data-target="s10" href="#s10"><span class="nav-num">·</span><span>十、综合题答题模板</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
+    <a class="side-link" href="../index.html">返回学科入口 <span>OPEN ↗</span></a>
+    <a class="side-link" href="../mysql/index.html">MySQL 复习 <span>OPEN ↗</span></a>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" id="menu-btn" aria-label="打开目录" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs">操作系统 · 期末讲义 <span>/</span> <strong class="crumb-tail">考前速背</strong></div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="bank.html">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>真题题库</span>
+      </a>
+      <button class="icon-btn" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="切换深色模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page prose wide">
+<section class="hero" style="padding-bottom:24px;margin-bottom:22px">
+  <span class="kicker">Last-minute · 考前速背</span>
+  <h1>考前知识点速背</h1>
+  <p>完全按《期末复习纲要》的九个专题编排，一条不多、一条不少。每个专题只留"考场上必须想起来的那句话"，后面附六套综合题的答题骨架。考前 30 分钟看这一页。</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="#t1">从专题一开始</a>
+    <a class="btn btn-secondary" href="#tpl">直接看答题模板</a>
+    <a class="btn btn-secondary" href="cheatsheet.html">计算速查</a>
+  </div>
+</section>
+
+<div class="callout callout-key">
+<p><span class="callout-title">这份速背怎么用</span></p>
+<p><strong>先背结论，再背理由。</strong> 判断改错题只考结论，综合题要你补理由。所以每条都写成"一句话结论 + 半句为什么"，考场上把后半句展开就是分析。</p>
+</div>
+<p><a id="t1"></a></p>
+<h2 id="s1">一、操作系统引论</h2>
+<p>对应纲要：多道批处理系统、分时系统、操作系统的特征、系统调用。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>必须背下来的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>多道批处理</strong></td>
+<td>内存同时放多道作业、CPU 与 I/O 并行 → <strong>资源利用率高、吞吐量大</strong>，但<strong>无交互、平均周转时间长</strong></td>
+</tr>
+<tr>
+<td><strong>分时系统</strong></td>
+<td>时间片轮转，四个特点：<strong>多路性、独立性、及时性、交互性</strong>；与多道批处理相比最本质的变化是<strong>具备了交互性</strong></td>
+</tr>
+<tr>
+<td><strong>实时系统</strong></td>
+<td>必须在<strong>截止时间</strong>内响应 → <strong>及时性 + 可靠性</strong>要求更强；分硬实时、软实时</td>
+</tr>
+<tr>
+<td><strong>四大特征</strong></td>
+<td><strong>并发、共享、虚拟、异步</strong>；其中<strong>并发和共享是最基本的两个</strong>，互为存在条件</td>
+</tr>
+<tr>
+<td><strong>并发 vs 并行</strong></td>
+<td>并发是同一<strong>时间间隔</strong>内交替发生，<strong>不需要多处理机</strong>；并行是同一<strong>时刻</strong>发生，<strong>必须多处理机</strong></td>
+</tr>
+<tr>
+<td><strong>共享两种</strong></td>
+<td><strong>互斥共享</strong>（打印机、临界资源）、<strong>同时共享</strong>（磁盘、可重入代码）</td>
+</tr>
+<tr>
+<td><strong>虚拟</strong></td>
+<td>靠<strong>资源复用</strong>实现：时分复用（CPU）、空分复用（虚拟存储器）</td>
+</tr>
+<tr>
+<td><strong>系统调用</strong></td>
+<td>用户程序请求内核服务的<strong>唯一入口</strong>，<strong>必须陷入核心态</strong>执行；用户态→核心态只能靠<strong>中断 / 异常 / 系统调用</strong></td>
+</tr>
+<tr>
+<td><strong>双态</strong></td>
+<td><strong>特权指令只能在核心态</strong>执行；核心态可访问全部内存，用户态只能访问自己的地址空间</td>
+</tr>
+<tr>
+<td><strong>原语</strong></td>
+<td>常驻内存、系统态执行、<strong>不可被中断</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-warn">
+<p><span class="callout-title">这一章最容易错的四句话</span></p>
+<p>"分时系统资源利用率比多道批处理高"（<strong>错，更低</strong>）、"特权指令可在目态执行"（<strong>错</strong>）、"并发需要多处理机"（<strong>错</strong>）、"内存是可同时共享的资源"（<strong>错，内存单元同时只给一个进程</strong>）。</p>
+</div>
+<h2 id="s2">二、进程的描述与控制</h2>
+<p>对应纲要：前趋图、进程状态转换。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>必须背下来的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>前趋图</strong></td>
+<td>描述程序段 / 进程之间的先后关系，必须是<strong>有向无环图（DAG）</strong>；<strong>有环 = 永远开始不了</strong></td>
+</tr>
+<tr>
+<td><strong>前趋图 → PV</strong></td>
+<td><strong>每条边一个信号量，初值 0；前驱末尾 V，后继开头 P</strong>；几条入边就几个 P</td>
+</tr>
+<tr>
+<td><strong>顺序执行</strong></td>
+<td>顺序性、<strong>封闭性</strong>、<strong>可再现性</strong></td>
+</tr>
+<tr>
+<td><strong>并发执行</strong></td>
+<td>间断性、<strong>失去封闭性</strong>、<strong>不可再现性</strong></td>
+</tr>
+<tr>
+<td><strong>进程特征</strong></td>
+<td><strong>动态性</strong>（最基本）、并发性、独立性、异步性；<strong>PCB 是进程存在的唯一标志</strong></td>
+</tr>
+<tr>
+<td><strong>五状态</strong></td>
+<td>创建、就绪、运行、阻塞、终止</td>
+</tr>
+<tr>
+<td><strong>四条合法转换</strong></td>
+<td>就绪→运行（被调度）；运行→就绪（时间片完 / 被抢占）；运行→阻塞（<strong>主动</strong>请求 I/O）；阻塞→就绪（<strong>被动</strong>等事件完成）</td>
+</tr>
+<tr>
+<td><strong>三条铁律</strong></td>
+<td><strong>阻塞→运行 不可能</strong>；<strong>就绪→阻塞 不可能</strong>；进程<strong>只能阻塞自己，不能唤醒自己</strong></td>
+</tr>
+<tr>
+<td><strong>队列容量</strong></td>
+<td>n 个进程：就绪队列最多 <strong>n−1</strong>，阻塞队列最多 <strong>n</strong></td>
+</tr>
+<tr>
+<td><strong>创建原因</strong></td>
+<td>用户登录、作业调度、提供服务、应用请求（<strong>进程调度不是</strong>）</td>
+</tr>
+<tr>
+<td><strong>通信三种</strong></td>
+<td>共享存储器（<strong>最快</strong>）、消息传递、<strong>管道（本质是共享文件）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-warn">
+<p><span class="callout-title">这一章最容易错的四句话</span></p>
+<p>"前趋图可以有环"（<strong>错</strong>）、"阻塞进程得到 CPU 就能执行"（<strong>错，要先被唤醒转就绪</strong>）、"线程能创建进程"（<strong>错</strong>）、"管道靠共享内存实现"（<strong>错，靠共享文件</strong>）。</p>
+</div>
+<h2 id="s3">三、处理机调度</h2>
+<p>对应纲要：进程调度、FCFS、短作业优先、轮转法、高响应比优先。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>必须背下来的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>三级调度</strong></td>
+<td>高级=作业调度（后备队列→内存），中级=内存调度（换入换出），低级=<strong>进程调度</strong>（就绪队列→CPU）</td>
+</tr>
+<tr>
+<td><strong>四个指标</strong></td>
+<td><strong>周转 = 完成 − 到达</strong>；<strong>带权周转 = 周转 ÷ 服务</strong>；等待 = 周转 − 服务；响应 = 首次得到 CPU − 到达</td>
+</tr>
+<tr>
+<td><strong>FCFS</strong></td>
+<td><strong>非抢占</strong>；有利于<strong>长作业、CPU 繁忙型</strong>；不利于短作业、I/O 繁忙型</td>
+</tr>
+<tr>
+<td><strong>SJF</strong></td>
+<td><strong>平均周转 / 平均等待最小</strong>；要<strong>预知运行时间</strong>；<strong>长作业会饥饿</strong></td>
+</tr>
+<tr>
+<td><strong>RR 轮转法</strong></td>
+<td>按时间片轮流；q 太大退化成 FCFS，q 太小切换开销过大</td>
+</tr>
+<tr>
+<td><strong>HRRN 高响应比</strong></td>
+<td><strong>R = 1 + 等待 ÷ 服务</strong>，选 R 最大者；<strong>非抢占</strong>；长作业不会被饿死</td>
+</tr>
+<tr>
+<td><strong>多级反馈队列</strong></td>
+<td>综合最优：短作业快、长作业不饿死；<strong>唯一能让三类作业都满意的算法</strong></td>
+</tr>
+<tr>
+<td><strong>不能调度的时候</strong></td>
+<td>处理<strong>中断</strong>过程中、在<strong>内核临界区</strong>中、执行<strong>原子操作</strong>时</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-warn">
+<p><span class="callout-title">这一章最容易错的四句话</span></p>
+<p>"FCFS 可以抢占"（<strong>错</strong>）、"SJF 平均响应时间最小"（<strong>错，是平均周转 / 等待</strong>）、"HRRN 是抢占式"（<strong>错</strong>）、"批处理系统用响应时间衡量"（<strong>错，看周转 / 吞吐 / 利用率</strong>）。</p>
+</div>
+<h2 id="s4">四、进程同步与死锁</h2>
+<p>对应纲要：信号量机制、利用信号量实现同步或互斥、死锁判定。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>必须背下来的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>临界区四准则</strong></td>
+<td><strong>空闲让进、忙则等待、有限等待、让权等待</strong>（"无限等待"是假准则）</td>
+</tr>
+<tr>
+<td><strong>临界区是什么</strong></td>
+<td>访问临界资源的<strong>那段代码</strong>，不是数据</td>
+</tr>
+<tr>
+<td><strong>P 操作</strong></td>
+<td><code>S.value--</code>；若 <strong>&lt; 0</strong> 则<strong>阻塞</strong>自己并入等待队列</td>
+</tr>
+<tr>
+<td><strong>V 操作</strong></td>
+<td><code>S.value++</code>；若 <strong>≤ 0</strong> 则<strong>唤醒</strong>一个等待进程</td>
+</tr>
+<tr>
+<td><strong>值的含义</strong></td>
+<td>值为<strong>负</strong>时，其<strong>绝对值 = 等待队列中的进程数</strong></td>
+</tr>
+<tr>
+<td><strong>实现互斥</strong></td>
+<td><code>mutex = 1</code>，P / V 把临界区夹在中间</td>
+</tr>
+<tr>
+<td><strong>实现同步（前趋）</strong></td>
+<td><code>S = 0</code>，<strong>前驱末尾 V，后继开头 P</strong></td>
+</tr>
+<tr>
+<td><strong>取值范围</strong></td>
+<td>mutex=1，n 个进程争用 → <strong>1 … −(n−1)</strong></td>
+</tr>
+<tr>
+<td><strong>生产者—消费者</strong></td>
+<td><code>mutex=1、empty=n、full=0</code>；<strong>必须先 P 资源信号量，再 P 互斥量</strong>，反了会死锁</td>
+</tr>
+<tr>
+<td><strong>死锁四条件</strong></td>
+<td><strong>互斥、不可剥夺、请求并保持、循环等待</strong>，四条同时成立才可能死锁</td>
+</tr>
+<tr>
+<td><strong>预防（破坏条件）</strong></td>
+<td>破坏<strong>互斥不合理</strong>；一次性申请→破坏<strong>请求并保持</strong>；申请不到就释放→破坏<strong>不可剥夺</strong>；<strong>按序分配</strong>→破坏<strong>循环等待</strong>（最常用）</td>
+</tr>
+<tr>
+<td><strong>不死锁的资源数</strong></td>
+<td>m ≥ <strong>Σ(nᵢ − 1) + 1</strong>；同类资源同需求时 m ≥ n(M−1)+1</td>
+</tr>
+<tr>
+<td><strong>安全状态</strong></td>
+<td><strong>安全一定不死锁；不安全只是"可能"死锁</strong></td>
+</tr>
+<tr>
+<td><strong>银行家</strong></td>
+<td>Need = Max − Allocation；Available = 总量 − ΣAllocation；找到安全序列就分配</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-warn">
+<p><span class="callout-title">这一章最容易错的四句话</span></p>
+<p>"互斥信号量初值随进程数变大"（<strong>错，永远是 1</strong>）、"破坏互斥是预防死锁的合理手段"（<strong>错</strong>）、"不安全状态一定死锁"（<strong>错，只是可能</strong>）、"抢 CPU 也会死锁"（<strong>错，CPU 可剥夺</strong>）。</p>
+</div>
+<h2 id="s5">五、存储器管理</h2>
+<p>对应纲要：动态分区分配、分页存储的基本方法、地址变换机构。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>必须背下来的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>三种装入</strong></td>
+<td>绝对装入、<strong>静态重定位</strong>（装入后不能移动）、<strong>动态重定位</strong>（运行时换算，<strong>可移动，需要重定位寄存器</strong>）</td>
+</tr>
+<tr>
+<td><strong>首次适应</strong></td>
+<td>空闲区按<strong>地址递增</strong>，找第一个够用的；<strong>综合性能最好</strong></td>
+</tr>
+<tr>
+<td><strong>循环首次</strong></td>
+<td>从上次位置继续往下找，空闲区分布更均匀</td>
+</tr>
+<tr>
+<td><strong>最佳适应</strong></td>
+<td>按<strong>容量递增</strong>，找最小的够用块；留下的碎片最小，但<strong>小碎片最多</strong></td>
+</tr>
+<tr>
+<td><strong>最坏适应</strong></td>
+<td>按<strong>容量递减</strong>，找最大的块；剩下的块还够用</td>
+</tr>
+<tr>
+<td><strong>碎片</strong></td>
+<td><strong>内部碎片</strong>：固定分区、分页；<strong>外部碎片</strong>：动态分区、分段；用<strong>紧凑</strong>解决外部碎片</td>
+</tr>
+<tr>
+<td><strong>分页基本方法</strong></td>
+<td>页和页框等长（2 的幂，如 4KB）；页表记"页号→块号"；页表寄存器存<strong>页表始址 + 页表长度</strong></td>
+</tr>
+<tr>
+<td><strong>越界检查</strong></td>
+<td>页号 ≥ 页表长度 → <strong>越界中断</strong></td>
+</tr>
+<tr>
+<td><strong>地址变换四步</strong></td>
+<td>① 拆页号与偏移 ② 越界检查 ③ 查页表得块号 ④ <strong>物理地址 = 块号 × 页大小 + 偏移</strong></td>
+</tr>
+<tr>
+<td><strong>快表</strong></td>
+<td>命中省一次访存；未命中查内存页表并<strong>回填快表</strong></td>
+</tr>
+<tr>
+<td><strong>分段</strong></td>
+<td>段表存【<strong>段长、基址</strong>】；先<strong>越界检查（偏移 &lt; 段长）</strong>再拼地址</td>
+</tr>
+<tr>
+<td><strong>段页式</strong></td>
+<td>先分段再分页，<strong>查两次表</strong>（段表→页表）</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-key">
+<p><span class="callout-title">三个公式（考试就靠这三行）</span></p>
+<p><span class="fx-line">页号 = 逻辑地址 ÷ 页大小（取整）　偏移 = 逻辑地址 mod 页大小</span>
+<span class="fx-line">物理地址 = 块号 × 页大小 + 页内偏移</span>
+<span class="fx-line">物理地址 = 段基址 + 段内偏移（先验证 偏移 &lt; 段长）</span></p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">这一章最容易错的四句话</span></p>
+<p>"最佳适应性能最好"（<strong>错，碎片最多</strong>）、"分页对用户可见"（<strong>错，分段才可见</strong>）、"段页式查一次表"（<strong>错，两次</strong>）、"静态重定位可以移动"（<strong>错</strong>）。</p>
+</div>
+<h2 id="s6">六、虚拟存储器</h2>
+<p>对应纲要：局部性原理、请求分页的硬件支持、请求分页的内存分配与回收、FIFO、LRU。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>必须背下来的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>局部性原理</strong></td>
+<td><strong>时间局部性</strong>→原因<strong>循环结构</strong>；<strong>空间局部性</strong>→原因<strong>数组 / 顺序执行</strong></td>
+</tr>
+<tr>
+<td><strong>虚拟存储器</strong></td>
+<td>具有<strong>请求调入</strong>和<strong>置换</strong>功能，从<strong>逻辑上</strong>扩充内存；程序不必一次全装入</td>
+</tr>
+<tr>
+<td><strong>容量三限制</strong></td>
+<td>受<strong>逻辑地址位数</strong>、<strong>外存容量</strong>限制；受内存影响的是<strong>性能</strong>不是逻辑大小</td>
+</tr>
+<tr>
+<td><strong>硬件支持三件套</strong></td>
+<td>① 页表扩充 ② <strong>缺页中断机构</strong> ③ 地址变换机构</td>
+</tr>
+<tr>
+<td><strong>页表四个新字段</strong></td>
+<td><strong>状态位</strong>（在不在内存）、<strong>访问位</strong>、<strong>修改位</strong>（决定换出要不要写回）、<strong>外存地址</strong></td>
+</tr>
+<tr>
+<td><strong>缺页中断</strong></td>
+<td>属于<strong>内中断（故障）</strong>，在<strong>指令执行期间</strong>产生处理，<strong>一条指令可能多次缺页</strong></td>
+</tr>
+<tr>
+<td><strong>内存分配</strong></td>
+<td>固定分配 / 可变分配；<strong>局部置换 / 全局置换</strong>；组合成三种策略</td>
+</tr>
+<tr>
+<td><strong>回收</strong></td>
+<td>进程结束回收；按工作集大小动态调整分配</td>
+</tr>
+<tr>
+<td><strong>OPT</strong></td>
+<td>淘汰<strong>将来最久不用</strong>的，缺页最少，但<strong>无法实现</strong>，只作基准</td>
+</tr>
+<tr>
+<td><strong>FIFO</strong></td>
+<td>淘汰<strong>最早进入</strong>的；会出现 <strong>Belady 异常</strong>（块多反而缺页多）</td>
+</tr>
+<tr>
+<td><strong>LRU</strong></td>
+<td>淘汰<strong>最久未使用</strong>的；接近 OPT，属<strong>堆栈类算法，无 Belady 异常</strong></td>
+</tr>
+<tr>
+<td><strong>缺页率</strong></td>
+<td>缺页次数 ÷ 总访问次数</td>
+</tr>
+<tr>
+<td><strong>抖动</strong></td>
+<td>物理块太少，刚换出又要换入；用<strong>工作集</strong>约束</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-warn">
+<p><span class="callout-title">这一章最容易错的四句话</span></p>
+<p>"缺页中断是外中断"（<strong>错，内中断</strong>）、"一条指令最多缺页一次"（<strong>错，可能多次</strong>）、"虚拟存储器物理上扩大了内存"（<strong>错，逻辑扩充</strong>）、"块越多缺页越少"（<strong>错，FIFO 有 Belady 异常</strong>）。</p>
+</div>
+<h2 id="s7">七、输入输出系统</h2>
+<p>对应纲要：缓冲区管理（课本 242–243 页）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>必须背下来的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>单缓冲</strong></td>
+<td>每块耗时 = <strong>max(C, T) + M</strong></td>
+</tr>
+<tr>
+<td><strong>双缓冲</strong></td>
+<td>每块耗时 = <strong>max(C + M, T)</strong></td>
+</tr>
+<tr>
+<td><strong>T / M / C</strong></td>
+<td>T = 设备→缓冲区；M = 缓冲区→用户区；C = CPU 处理</td>
+</tr>
+<tr>
+<td><strong>缓冲的作用</strong></td>
+<td>缓和 CPU 与 I/O 速度差、<strong>减少中断频率</strong>、解决数据粒度不匹配</td>
+</tr>
+<tr>
+<td><strong>双缓冲没收益的情况</strong></td>
+<td><strong>T 远大于 C + M</strong> 时，两者耗时都等于 T</td>
+</tr>
+<tr>
+<td><strong>缓冲池</strong></td>
+<td>空缓冲队列 + 输入队列 + 输出队列，按需取用</td>
+</tr>
+<tr>
+<td><strong>SPOOLing</strong></td>
+<td>用<strong>磁盘</strong>上的输入井 / 输出井，把<strong>独占设备</strong>改造成<strong>共享设备</strong></td>
+</tr>
+<tr>
+<td><strong>四种 I/O 控制</strong></td>
+<td>轮询（CPU 死等）→ 中断（每字节一次）→ <strong>DMA（每块一次）</strong> → 通道（一组块）</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-warn">
+<p><span class="callout-title">这一章最容易错的两句话</span></p>
+<p>"DMA 不需要中断"（<strong>错，每块结束仍有一次中断</strong>）、"SPOOLing 用内存模拟"（<strong>错，用磁盘</strong>）。</p>
+</div>
+<h2 id="s8">八、文件系统</h2>
+<p>对应纲要：文件目录及组织方式。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>必须背下来的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>目录的本质</strong></td>
+<td>每个目录项就是一个 <strong>FCB</strong>（文件控制块）</td>
+</tr>
+<tr>
+<td><strong>单级目录</strong></td>
+<td>简单，但<strong>不能重名</strong>、文件多了检索极慢</td>
+</tr>
+<tr>
+<td><strong>两级目录</strong></td>
+<td>每用户一个目录，<strong>解决重名</strong></td>
+</tr>
+<tr>
+<td><strong>树形目录</strong></td>
+<td>便于<strong>分类</strong>和路径查找，但<strong>不便于共享</strong></td>
+</tr>
+<tr>
+<td><strong>图形目录（DAG）</strong></td>
+<td>一个文件可被多个目录项指向，<strong>解决共享</strong></td>
+</tr>
+<tr>
+<td><strong>索引结点 inode</strong></td>
+<td>目录项只留【<strong>文件名 + inode 号</strong>】，其余信息放 inode；<strong>目录项变小 → 每块装得多 → 检索访盘少</strong></td>
+</tr>
+<tr>
+<td><strong>路径</strong></td>
+<td>绝对路径从<strong>根目录</strong>开始；相对路径从<strong>当前目录</strong>开始</td>
+</tr>
+<tr>
+<td><strong>当前目录的作用</strong></td>
+<td><strong>加快文件检索速度</strong></td>
+</tr>
+<tr>
+<td><strong>打开文件</strong></td>
+<td>把文件的 <strong>FCB（目录项）复制到内存</strong>的打开文件表，之后用 <strong>fd</strong> 访问</td>
+</tr>
+<tr>
+<td><strong>共享</strong></td>
+<td><strong>硬链接</strong>：多个目录项指向同一 inode，靠<strong>引用计数</strong>；<strong>软链接</strong>：文件内容是目标路径</td>
+</tr>
+<tr>
+<td><strong>保护</strong></td>
+<td>口令、加密、<strong>访问控制（属主 / 同组 / 其他 + rwx）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-warn">
+<p><span class="callout-title">这一章最容易错的四句话</span></p>
+<p>"打开文件是把内容读进内存"（<strong>错，是复制 FCB</strong>）、"read 的参数是文件名"（<strong>错，是 fd</strong>）、"树形目录便于共享"（<strong>错</strong>）、"引入 inode 是为了加快读写"（<strong>错，是为了减少目录检索的访盘次数</strong>）。</p>
+</div>
+<h2 id="s9">九、磁盘存储器管理</h2>
+<p>对应纲要：文件的物理结构、文件存储空间的管理。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>考点</th>
+<th>必须背下来的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>连续结构</strong></td>
+<td><strong>支持随机访问</strong>、无额外开销；但<strong>难以扩展</strong>、有<strong>外部碎片</strong>；FCB 只需【<strong>首块地址 + 长度</strong>】</td>
+</tr>
+<tr>
+<td><strong>链接结构</strong></td>
+<td><strong>易扩展</strong>、无外部碎片；<strong>只能顺序访问</strong>（隐式链接）</td>
+</tr>
+<tr>
+<td><strong>索引结构</strong></td>
+<td><strong>随机访问 + 易扩展</strong>；代价是索引块开销；UNIX 用<strong>混合索引</strong></td>
+</tr>
+<tr>
+<td><strong>显式链接（FAT）</strong></td>
+<td>指针集中在内存的 FAT 表里，<strong>支持随机访问</strong>，但要占内存</td>
+</tr>
+<tr>
+<td><strong>空闲表法</strong></td>
+<td>记录每个空闲区的【起始块号, 块数】</td>
+</tr>
+<tr>
+<td><strong>空闲链表法</strong></td>
+<td>空闲块串成链，简单但查找慢</td>
+</tr>
+<tr>
+<td><strong>位示图法</strong></td>
+<td>每块 1 位，0 空闲 / 1 占用；<strong>最省空间、支持任意分配</strong></td>
+</tr>
+<tr>
+<td><strong>成组链接法</strong></td>
+<td>分组，每组第一块记录下一组信息；UNIX 采用</td>
+</tr>
+<tr>
+<td><strong>位示图换算</strong></td>
+<td>块号从 <strong>0</strong> 起：字号 = ⌊b ÷ 字长⌋，位号 = b mod 字长；从 <strong>1</strong> 起：字号 = ⌈b ÷ 字长⌉，位号 = (b−1) mod 字长 + 1</td>
+</tr>
+<tr>
+<td><strong>索引容量</strong></td>
+<td>每块项数 n = 块大小 ÷ 地址项大小；总量 = <strong>直接 + 一级×n + 二级×n²</strong></td>
+</tr>
+<tr>
+<td><strong>目录检索访盘</strong></td>
+<td>每块项数 = 块大小 ÷ FCB 大小；平均访盘 = <strong>(目录块数 + 1) ÷ 2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-warn">
+<p><span class="callout-title">这一章最容易错的三句话</span></p>
+<p>"连续结构易扩展"（<strong>错</strong>）、"链接结构支持随机访问"（<strong>错</strong>）、位示图直接拿块号除以字长不管起点（<strong>先看块号从 0 还是 1 开始</strong>）。</p>
+</div>
+<p><a id="tpl"></a></p>
+<h2 id="s10">十、综合题答题模板</h2>
+<p>纲要写的是"综合题 6 道、90 分"，A 卷实际是 3 道设计大题。<strong>两类都要准备</strong>：计算型照下面的骨架写，设计型照最后那个四步法写。</p>
+<h3>模板 1 · 调度计算题</h3>
+<ol class="steps">
+<li><strong>画时间轴</strong>：从 t = 0 开始，按算法规则一段段填，标清每个进程的开始 / 结束时刻。</li>
+<li><strong>列三列表</strong>：进程 / 到达 / 服务 / 完成 / 周转 / 带权。</li>
+<li><strong>算周转</strong>：周转 = 完成 − 到达（<strong>从到达算起，不是从调度开始</strong>）。</li>
+<li><strong>算带权</strong>：带权 = 周转 ÷ 服务，保留两位小数。</li>
+<li><strong>求平均</strong>：各自求和 ÷ 进程数，写出算式再给结果。</li>
+</ol>
+<div class="callout callout-tip">
+<p><span class="callout-title">踩分点</span></p>
+<p>时间轴是过程分，<strong>必须画</strong>。只给最终平均值，即使数字对了也拿不到一半分。HRRN 要在时间轴上逐个写出响应比算式。</p>
+</div>
+<h3>模板 2 · PV 编程题</h3>
+<ol class="steps">
+<li><strong>数清有几种关系</strong>：互斥 → 一个 <code>mutex = 1</code>；前趋 / 同步 → 每条边一个 <code>S = 0</code>。</li>
+<li><strong>写信号量声明</strong>：把初值一并写出，这是第一分。</li>
+<li><strong>套模板</strong>：互斥的 P/V 把临界区夹住；前趋的 V 放前驱末尾、P 放后继开头。</li>
+<li><strong>检查两件事</strong>：① 先 P 资源量、再 P 互斥量；② 每个 P 都能找到对应的 V。</li>
+</ol>
+<div class="callout callout-warn">
+<p><span class="callout-title">踩分点</span></p>
+<p>初值写错、P/V 顺序颠倒（先 mutex 后 empty）是两大杀手，直接判死锁，这一问基本归零。写完一定回头数一遍 P 和 V 的个数是否对得上。</p>
+</div>
+<h3>模板 3 · 死锁判定 / 银行家</h3>
+<ol class="steps">
+<li><strong>先写四条件</strong>，再判断题目场景破坏了哪一条。</li>
+<li><strong>求资源数最小值</strong>：m ≥ Σ(nᵢ − 1) + 1，把算式写出来。</li>
+<li><strong>银行家</strong>：先算 Need = Max − Allocation 和 Available，再画安全性检查表。</li>
+<li><strong>走表</strong>：每步写"选谁 / 为什么（Need ≤ Work）/ Work 变成多少"，最后写出<strong>安全序列</strong>。</li>
+</ol>
+<div class="callout callout-tip">
+<p><span class="callout-title">踩分点</span></p>
+<p>安全序列不唯一，写出任意一条能走通的即可。但<strong>必须写检查过程</strong>，只给序列不写 Work 变化，过程分全丢。</p>
+</div>
+<h3>模板 4 · 地址变换题</h3>
+<ol class="steps">
+<li><strong>判断页 / 段</strong>：页面大小通常是 2 的幂，用移位拆；分段按"高 k 位段号、低 m 位偏移"拆。</li>
+<li><strong>拆地址</strong>：页号 + 页内偏移（或段号 + 段内偏移）。</li>
+<li><strong>越界检查</strong>：页号 &lt; 页表长度；分段还要 <strong>偏移 &lt; 段长</strong>。</li>
+<li><strong>查表</strong>：拿物理块号（分页）或段基址（分段）。</li>
+<li><strong>拼地址</strong>：分页 = 块号 × 页大小 + 偏移；分段 = 基址 + 偏移。</li>
+</ol>
+<div class="callout callout-warn">
+<p><span class="callout-title">踩分点</span></p>
+<p>漏掉越界检查丢 1 分；分页题把"页号 × 页大小"当物理地址，直接错。</p>
+</div>
+<h3>模板 5 · 页面置换题</h3>
+<ol class="steps">
+<li><strong>画表格</strong>：列是引用串的每一项，行是物理块。</li>
+<li><strong>逐列填</strong>：命中打勾不动；缺页有空块就放入，没空块按算法换出。</li>
+<li><strong>数缺页</strong>：缺页次数 ÷ 总访问次数 = 缺页率。</li>
+<li><strong>比较时补一句</strong>：LRU 符合局部性原理、无 Belady 异常；FIFO 可能淘汰常用页、有 Belady 异常。</li>
+</ol>
+<div class="callout callout-tip">
+<p><span class="callout-title">踩分点</span></p>
+<p>FIFO 要在块旁边标"进入顺序"，LRU 要标"最近访问顺序"，否则中途一换就记混。</p>
+</div>
+<h3>模板 6 · 文件 / 磁盘计算题</h3>
+<ol class="steps">
+<li><strong>块数</strong>：文件大小 ÷ 块大小，向上取整；索引结构再加索引块。</li>
+<li><strong>索引容量</strong>：先算每块项数 n = 块大小 ÷ 地址项大小，再 <code>直接 + 一级×n + 二级×n²</code>。</li>
+<li><strong>位示图</strong>：先看块号起点，再套字号 / 位号公式；容量 = 块数 ÷ 8 字节。</li>
+<li><strong>目录访盘</strong>：每块项数 = 块大小 ÷ FCB 大小 → 目录块数 → 平均 (块数 + 1) ÷ 2。</li>
+<li><strong>单位换算</strong>：算完是 B，选项是 KB，别忘除 1024。</li>
+</ol>
+<div class="callout callout-warn">
+<p><span class="callout-title">踩分点</span></p>
+<p>位示图题不判断块号起点，是这门课最阴的坑；索引容量题忘加直接项，也是常见失分点。</p>
+</div>
+<h3>模板 7 · 设计型综合题（A 卷那种）</h3>
+<p>四步走，每题都按这个顺序写：</p>
+<ol class="steps">
+<li><strong>选型</strong>：明确写出选了哪个算法 / 哪种结构 + 关键参数（时间片多大、几个队列、页多大）。</li>
+<li><strong>理由</strong>：对照题目场景说"为什么是它"——计算密集型要长片少切换，I/O 密集型要快响应。</li>
+<li><strong>机制</strong>：说清它内部怎么转（MLFQ 怎么降级、请求分页怎么缺页、索引怎么查块）。</li>
+<li><strong>边界</strong>：主动补一句"什么情况下会出问题"——死锁、饥饿、抖动、外部碎片、Belady 异常。</li>
+</ol>
+<div class="callout callout-key">
+<p><span class="callout-title">为什么要写第四步</span></p>
+<p>设计题的追问几乎都落在"边界"上：会不会死锁？能不能共享？会不会饿死？会不会抖动？你主动写出来，等于把追问的分数提前拿了。</p>
+</div>
+<h3>模板 8 · 判断改错题</h3>
+<ol class="steps">
+<li><strong>先明确写"该说法错误"</strong>，不要只写"错"。</li>
+<li><strong>定位错词</strong>：把原句里出问题的那个词圈出来（多道 / 单道、能 / 不能、并行 / 并发）。</li>
+<li><strong>改正</strong>：把改后的整句重写一遍，只改那一个词。</li>
+<li><strong>补一句理由</strong>：用上面的"一句话结论"解释为什么。</li>
+</ol>
+<div class="callout callout-warn">
+<p><span class="callout-title">踩分点</span></p>
+<p>只判断不改错，通常只能拿 2 分（满分 5 分）。改错时<strong>不要整句重写自己的话</strong>，保留原句结构、只换关键词，最稳。</p>
+</div>
+<hr>
+<div class="callout callout-note">
+<p><span class="callout-title">最后 30 分钟看什么</span></p>
+<ol>
+<li>这一页的九个专题表格，从"一"扫到"九"，每个表格只看<strong>加粗的词</strong>；</li>
+<li>第七专题的两个缓冲公式；</li>
+<li>第五专题的地址变换四步、第六专题的置换三算法；</li>
+<li>答题模板 2（PV）和模板 7（设计题四步）。</li>
+</ol>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>操作系统 · 期末讲义</strong>　依河南理工大学《操作系统》慕课与汤小丹《计算机操作系统》整理。</div>
+    <div class="footer-links">
+      <a href="index.html">课程总览</a>
+      <a href="bank.html">真题题库</a>
+      <a href="cheatsheet.html">计算速查</a>
+      <a href="../index.html">学科入口</a>
+    </div>
+  </footer>
+</div>
+
+<button class="back-top" id="back-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+
+<script src="assets/os.js"></script>
+</body>
+</html>
