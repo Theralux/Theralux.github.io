@@ -654,6 +654,10 @@
 <h2 id="s10">十、综合题答题模板</h2>
 <p>纲要写的是"综合题 6 道、90 分"，A 卷实际是 3 道设计大题。<strong>两类都要准备</strong>：计算型照下面的骨架写，设计型照最后那个四步法写。</p>
 <h3>模板 1 · 调度计算题</h3>
+<div class="callout callout-key">
+<p><span class="callout-title">识别标志</span></p>
+<p>题目里同时出现「<strong>到达时间</strong>」和「<strong>服务时间 / 运行时间</strong>」，并问「调度顺序」「完成时刻」「周转时间」「带权周转」「平均周转」。</p>
+</div>
 <ol class="steps">
 <li><strong>画时间轴</strong>：从 t = 0 开始，按算法规则一段段填，标清每个进程的开始 / 结束时刻。</li>
 <li><strong>列三列表</strong>：进程 / 到达 / 服务 / 完成 / 周转 / 带权。</li>
@@ -661,9 +665,25 @@
 <li><strong>算带权</strong>：带权 = 周转 ÷ 服务，保留两位小数。</li>
 <li><strong>求平均</strong>：各自求和 ÷ 进程数，写出算式再给结果。</li>
 </ol>
+<div class="formula">
+<p><span class="fx">周转时间 = 完成时刻 − 到达时刻</span>
+<span class="fx">带权周转 = 周转时间 ÷ 服务时间</span>
+<span class="fx">HRRN：R = 1 + 等待时间 ÷ 服务时间</span>
+<span class="fx-note">平均 = 各自求和 ÷ 进程数；批处理只看周转 / 吞吐，不看响应</span></p>
+</div>
 <div class="callout callout-tip">
 <p><span class="callout-title">踩分点</span></p>
 <p>时间轴是过程分，<strong>必须画</strong>。只给最终平均值，即使数字对了也拿不到一半分。HRRN 要在时间轴上逐个写出响应比算式。</p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">变种躲坑</span></p>
+<ol>
+<li><strong>单位混用</strong>：到达用"2:20"这种时刻，服务用"40 分钟"——一律先换算成分钟再算。</li>
+<li><strong>周转起点</strong>是<strong>到达时刻</strong>，不是第一个作业的开始时刻，也不是调度开始的时刻。</li>
+<li><strong>决策点</strong>：FCFS/SJF 只在"上一道作业结束"时决策；RR 在每个时间片结束时决策。</li>
+<li><strong>同时到达</strong>要自己写明先后约定（按编号 / 按到达顺序），否则答案不唯一。</li>
+<li>只给平均值不列表 → 过程分全丢。</li>
+</ol>
 </div>
 <div class="exam demo">
 <div class="exam-head"><span class="exam-badge">例题</span><span class="exam-title">例题 · 慕课作业三（12 分）</span></div>
@@ -705,15 +725,39 @@
 </div>
 </div>
 <h3>模板 2 · PV 编程题</h3>
+<div class="callout callout-key">
+<p><span class="callout-title">识别标志</span></p>
+<p>出现「<strong>用信号量实现</strong>」「<strong>写出伪代码</strong>」「P/V 操作」「互斥使用」「缓冲区」「生产者—消费者」「读者—写者」。</p>
+</div>
 <ol class="steps">
 <li><strong>数清有几种关系</strong>：互斥 → 一个 <code>mutex = 1</code>；前趋 / 同步 → 每条边一个 <code>S = 0</code>。</li>
 <li><strong>写信号量声明</strong>：把初值一并写出，这是第一分。</li>
 <li><strong>套模板</strong>：互斥的 P/V 把临界区夹住；前趋的 V 放前驱末尾、P 放后继开头。</li>
 <li><strong>检查两件事</strong>：① 先 P 资源量、再 P 互斥量；② 每个 P 都能找到对应的 V。</li>
 </ol>
+<div class="callout callout-key">
+<p><span class="callout-title">代码模板（直接套）</span></p>
+<pre><code class="language-c">semaphore mutex = 1;        // 互斥
+semaphore S = 0;            // 同步 / 前趋，每条一边一个
+
+// 互斥：P(mutex); 临界区; V(mutex);
+// 同步：前驱末尾 V(S);  后继开头 P(S);
+// 生产者消费者：P(empty); P(mutex); put; V(mutex); V(full);
+</code></pre>
+</div>
 <div class="callout callout-warn">
 <p><span class="callout-title">踩分点</span></p>
 <p>初值写错、P/V 顺序颠倒（先 mutex 后 empty）是两大杀手，直接判死锁，这一问基本归零。写完一定回头数一遍 P 和 V 的个数是否对得上。</p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">变种躲坑</span></p>
+<ol>
+<li><strong>P 的顺序</strong>：先 P 资源信号量（empty/full），再 P 互斥量（mutex）。反了必死锁。</li>
+<li><strong>初值</strong>：互斥 1、同步 0。写反等于没做。</li>
+<li><strong>P/V 必须成对</strong>：写完回头数一遍，每个 P 都要能找到对应的 V。</li>
+<li><strong>别漏 while(1)</strong>：生产者/消费者都是循环体。</li>
+<li>多生产者多消费者仍然只用三个信号量，不要额外加锁。</li>
+</ol>
 </div>
 <div class="exam demo">
 <div class="exam-head"><span class="exam-badge">例题</span><span class="exam-title">例题 · 慕课作业四（8 分）</span></div>
@@ -739,15 +783,34 @@ P3() { P(s2); C(s); }
 </div>
 </div>
 <h3>模板 3 · 死锁判定 / 银行家</h3>
+<div class="callout callout-key">
+<p><span class="callout-title">识别标志</span></p>
+<p>出现「<strong>会不会死锁</strong>」「<strong>最少需要多少台 / 个资源</strong>」「安全序列」「Available / Max / Allocation」。</p>
+</div>
 <ol class="steps">
 <li><strong>先写四条件</strong>，再判断题目场景破坏了哪一条。</li>
 <li><strong>求资源数最小值</strong>：m ≥ Σ(nᵢ − 1) + 1，把算式写出来。</li>
 <li><strong>银行家</strong>：先算 Need = Max − Allocation 和 Available，再画安全性检查表。</li>
 <li><strong>走表</strong>：每步写"选谁 / 为什么（Need ≤ Work）/ Work 变成多少"，最后写出<strong>安全序列</strong>。</li>
 </ol>
+<div class="formula">
+<p><span class="fx">不同需求：m ≥ Σ(nᵢ − 1) + 1</span>
+<span class="fx">同类同需求：m ≥ n(M − 1) + 1</span>
+<span class="fx">银行家：Need = Max − Allocation，Available = 总量 − ΣAllocation</span></p>
+</div>
 <div class="callout callout-tip">
 <p><span class="callout-title">踩分点</span></p>
 <p>安全序列不唯一，写出任意一条能走通的即可。但<strong>必须写检查过程</strong>，只给序列不写 Work 变化，过程分全丢。</p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">变种躲坑</span></p>
+<ol>
+<li><strong>"最少资源数" ≠ 各进程最大需求之和</strong>：2+3+4=9 是充分条件，最小值是 7。</li>
+<li><strong>安全 ≠ 不死锁</strong>，<strong>不安全 ≠ 一定死锁</strong>（只是可能）。</li>
+<li>银行家题只写安全序列不写 Work 变化 → 过程分丢光。</li>
+<li>问"是否死锁"要先列四条件再对照，别直接下结论。</li>
+<li>资源单位是"台 / 个"，别答成进程数。</li>
+</ol>
 </div>
 <div class="exam demo">
 <div class="exam-head"><span class="exam-badge">例题</span><span class="exam-title">例题 · 慕课作业四（10 分）</span></div>
@@ -767,6 +830,10 @@ P3() { P(s2); C(s); }
 </div>
 </div>
 <h3>模板 4 · 地址变换题</h3>
+<div class="callout callout-key">
+<p><span class="callout-title">识别标志</span></p>
+<p>出现「<strong>逻辑地址</strong>」「<strong>页面大小</strong>」「页表 / 段表」「求物理地址」「页号 / 段号」。</p>
+</div>
 <ol class="steps">
 <li><strong>判断页 / 段</strong>：页面大小通常是 2 的幂，用移位拆；分段按"高 k 位段号、低 m 位偏移"拆。</li>
 <li><strong>拆地址</strong>：页号 + 页内偏移（或段号 + 段内偏移）。</li>
@@ -774,9 +841,24 @@ P3() { P(s2); C(s); }
 <li><strong>查表</strong>：拿物理块号（分页）或段基址（分段）。</li>
 <li><strong>拼地址</strong>：分页 = 块号 × 页大小 + 偏移；分段 = 基址 + 偏移。</li>
 </ol>
+<div class="formula">
+<p><span class="fx">页号 = 逻辑地址 ÷ 页大小（取整）　偏移 = 逻辑地址 mod 页大小</span>
+<span class="fx">物理地址 = 块号 × 页大小 + 偏移</span>
+<span class="fx">分段：物理地址 = 段基址 + 段内偏移（先验证 偏移 &lt; 段长）</span></p>
+</div>
 <div class="callout callout-warn">
 <p><span class="callout-title">踩分点</span></p>
 <p>漏掉越界检查丢 1 分；分页题把"页号 × 页大小"当物理地址，直接错。</p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">变种躲坑</span></p>
+<ol>
+<li><strong>漏越界检查</strong>：页号 ≥ 页表长度、段内偏移 ≥ 段长，都要判。</li>
+<li><strong>拼地址用块号</strong>，不是页号；分页题最容易在这里翻车。</li>
+<li><strong>页表长度</strong> = 进程大小 ÷ 页大小，不是页表本身占的字节数。</li>
+<li>十六进制地址要先换算或直接按位拆，别一半十六进制一半十进制。</li>
+<li>页大小不是 2 的幂时用除法，别硬套移位。</li>
+</ol>
 </div>
 <div class="exam demo">
 <div class="exam-head"><span class="exam-badge">例题</span><span class="exam-title">例题 · 模拟卷 B 第 2(3) 题（自编）</span></div>
@@ -796,15 +878,33 @@ P3() { P(s2); C(s); }
 </div>
 </div>
 <h3>模板 5 · 页面置换题</h3>
+<div class="callout callout-key">
+<p><span class="callout-title">识别标志</span></p>
+<p>出现「<strong>引用串 / 页面走向</strong>」「物理块数」「<strong>缺页次数 / 缺页率</strong>」「FIFO / LRU / OPT」。</p>
+</div>
 <ol class="steps">
 <li><strong>画表格</strong>：列是引用串的每一项，行是物理块。</li>
 <li><strong>逐列填</strong>：命中打勾不动；缺页有空块就放入，没空块按算法换出。</li>
 <li><strong>数缺页</strong>：缺页次数 ÷ 总访问次数 = 缺页率。</li>
 <li><strong>比较时补一句</strong>：LRU 符合局部性原理、无 Belady 异常；FIFO 可能淘汰常用页、有 Belady 异常。</li>
 </ol>
+<div class="formula">
+<p><span class="fx">缺页率 = 缺页次数 ÷ 总访问次数</span>
+<span class="fx">FIFO 换队首（最早进入）　LRU 换最久未用（最近最少使用）</span></p>
+</div>
 <div class="callout callout-tip">
 <p><span class="callout-title">踩分点</span></p>
 <p>FIFO 要在块旁边标"进入顺序"，LRU 要标"最近访问顺序"，否则中途一换就记混。</p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">变种躲坑</span></p>
+<ol>
+<li><strong>命中不算缺页</strong>；初始空块装入<strong>算</strong>缺页。</li>
+<li><strong>标记别混</strong>：FIFO 记"进入顺序"，LRU 记"最近访问顺序"。</li>
+<li><strong>Belady 异常只在 FIFO</strong>，LRU / OPT 属堆栈类，不会出现。</li>
+<li>引用串末尾的重复项最容易数漏，一格一格对。</li>
+<li>问"缺页率"要给百分数或分数，只给次数会扣。</li>
+</ol>
 </div>
 <div class="exam demo">
 <div class="exam-head"><span class="exam-badge">例题</span><span class="exam-title">例题 · 模拟卷 B 第 2(6) 题（自编）</span></div>
@@ -840,6 +940,10 @@ P3() { P(s2); C(s); }
 </div>
 </div>
 <h3>模板 6 · 文件 / 磁盘计算题</h3>
+<div class="callout callout-key">
+<p><span class="callout-title">识别标志</span></p>
+<p>出现「<strong>盘块大小</strong>」「FCB 占多少字节」「索引结点 / 地址项」「<strong>位示图</strong>」「字号 / 位号」「目录项数」。</p>
+</div>
 <ol class="steps">
 <li><strong>块数</strong>：文件大小 ÷ 块大小，向上取整；索引结构再加索引块。</li>
 <li><strong>索引容量</strong>：先算每块项数 n = 块大小 ÷ 地址项大小，再 <code>直接 + 一级×n + 二级×n²</code>。</li>
@@ -847,9 +951,24 @@ P3() { P(s2); C(s); }
 <li><strong>目录访盘</strong>：每块项数 = 块大小 ÷ FCB 大小 → 目录块数 → 平均 (块数 + 1) ÷ 2。</li>
 <li><strong>单位换算</strong>：算完是 B，选项是 KB，别忘除 1024。</li>
 </ol>
+<div class="formula">
+<p><span class="fx">每块项数 n = 块大小 ÷ 项大小</span>
+<span class="fx">索引总量 = 直接×块 + 一级×n×块 + 二级×n²×块</span>
+<span class="fx">平均访盘 = (目录块数 + 1) ÷ 2　位示图大小 = 块数 ÷ 8 字节</span></p>
+</div>
 <div class="callout callout-warn">
 <p><span class="callout-title">踩分点</span></p>
 <p>位示图题不判断块号起点，是这门课最阴的坑；索引容量题忘加直接项，也是常见失分点。</p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">变种躲坑</span></p>
+<ol>
+<li><strong>位示图先看块号起点</strong>：从 0 起用 ⌊b/字长⌋，从 1 起用 ⌈b/字长⌉，混了就错。</li>
+<li><strong>索引容量忘加直接项</strong>——题目给了"4 个直接地址"就一定要算进去。</li>
+<li>文件大小 ÷ 块大小要<strong>向上取整</strong>。</li>
+<li>算完是 B，选项是 KB，<strong>记得 ÷ 1024</strong>。</li>
+<li>显式链接（FAT 在内存）读第 k 块只访盘 1 次；隐式链接要 k+1 次。</li>
+</ol>
 </div>
 <div class="exam demo">
 <div class="exam-head"><span class="exam-badge">例题</span><span class="exam-title">例题 · 慕课第七单元测验（真题）</span></div>
@@ -870,6 +989,10 @@ P3() { P(s2); C(s); }
 </div>
 </div>
 <h3>模板 7 · 设计型综合题（A 卷那种）</h3>
+<div class="callout callout-key">
+<p><span class="callout-title">识别标志</span></p>
+<p>出现「<strong>请为这个系统设计……</strong>」「阐述设计思想 / 理由 / 目的」「能否……为什么」「请举例说明」。</p>
+</div>
 <p>四步走，每题都按这个顺序写：</p>
 <ol class="steps">
 <li><strong>选型</strong>：明确写出选了哪个算法 / 哪种结构 + 关键参数（时间片多大、几个队列、页多大）。</li>
@@ -878,8 +1001,27 @@ P3() { P(s2); C(s); }
 <li><strong>边界</strong>：主动补一句"什么情况下会出问题"——死锁、饥饿、抖动、外部碎片、Belady 异常。</li>
 </ol>
 <div class="callout callout-key">
+<p><span class="callout-title">四步框架（缺一步就丢分）</span></p>
+<ol>
+<li><strong>选型</strong>：算法 / 结构 + 关键参数（时间片、队列数、页大小、缓冲块数）。</li>
+<li><strong>理由</strong>：对照题目场景说"为什么是它"。</li>
+<li><strong>机制</strong>：它内部怎么转（降级、缺页、查表、置换）。</li>
+<li><strong>边界</strong>：死锁、饥饿、抖动、碎片、Belady 异常——主动写。</li>
+</ol>
+</div>
+<div class="callout callout-key">
 <p><span class="callout-title">为什么要写第四步</span></p>
 <p>设计题的追问几乎都落在"边界"上：会不会死锁？能不能共享？会不会饿死？会不会抖动？你主动写出来，等于把追问的分数提前拿了。</p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">变种躲坑</span></p>
+<ol>
+<li><strong>只写算法名不写参数</strong>（时间片多大、几个队列、页多大）——这是最常见的丢分点。</li>
+<li>理由不结合场景，泛泛而谈"因为效率高"。</li>
+<li><strong>漏"边界"追问</strong>：死锁、饿死、抖动、碎片、Belady，主动写等于提前拿分。</li>
+<li>问"会不会死锁"要分两层：<strong>调度算法本身不会</strong> + 其它不可剥夺资源可能。</li>
+<li>问"能否共享 / 支持虚拟存储"，先答"能 / 不能"，再答怎么做。</li>
+</ol>
 </div>
 <div class="exam demo">
 <div class="exam-head"><span class="exam-badge">例题</span><span class="exam-title">例题 · A 卷第 1(1) 题（真题）</span></div>
@@ -917,15 +1059,33 @@ P3() { P(s2); C(s); }
 </div>
 </div>
 <h3>模板 8 · 判断改错题</h3>
+<div class="callout callout-key">
+<p><span class="callout-title">识别标志</span></p>
+<p>出现「<strong>判断并改错</strong>」「下列说法是否正确，错误的请改正」。</p>
+</div>
 <ol class="steps">
 <li><strong>先明确写"该说法错误"</strong>，不要只写"错"。</li>
 <li><strong>定位错词</strong>：把原句里出问题的那个词圈出来（多道 / 单道、能 / 不能、并行 / 并发）。</li>
 <li><strong>改正</strong>：把改后的整句重写一遍，只改那一个词。</li>
 <li><strong>补一句理由</strong>：用上面的"一句话结论"解释为什么。</li>
 </ol>
+<div class="callout callout-key">
+<p><span class="callout-title">答题框架</span></p>
+<p><strong>判</strong>（写"错误"）→ <strong>定错词</strong>（圈出问题词）→ <strong>改</strong>（只换关键词）→ <strong>理由</strong>（一句话原理）。</p>
+</div>
 <div class="callout callout-warn">
 <p><span class="callout-title">踩分点</span></p>
 <p>只判断不改错，通常只能拿 2 分（满分 5 分）。改错时<strong>不要整句重写自己的话</strong>，保留原句结构、只换关键词，最稳。</p>
+</div>
+<div class="callout callout-warn">
+<p><span class="callout-title">变种躲坑</span></p>
+<ol>
+<li><strong>只判断不改错</strong>：5 分通常只给 2 分。</li>
+<li><strong>整句重写</strong>成自己的话，可能改变原意被判错——保留原句，只换关键词。</li>
+<li>一句话里改两处，阅卷通常只认第一处。</li>
+<li>不说理由，细则严的会再扣 1 分。</li>
+<li>高频错词：多道/单道、能/不能、并行/并发、同时/分时、外围机/主机、抢占/非抢占、进入/退出。</li>
+</ol>
 </div>
 <div class="exam demo">
 <div class="exam-head"><span class="exam-badge">例题</span><span class="exam-title">例题 · A 卷第 1 题判断改错（真题）</span></div>
