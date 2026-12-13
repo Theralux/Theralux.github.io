@@ -51,14 +51,15 @@
       <div class="nav-label">本章目录</div>
       <a class="nav-link toc-link" data-target="s1" href="#s1"><span class="nav-num">·</span><span>考点地图</span></a>
       <a class="nav-link toc-link" data-target="s2" href="#s2"><span class="nav-num">·</span><span>2.1 前趋图：先画关系，再谈并发</span></a>
-      <a class="nav-link toc-link" data-target="s3" href="#s3"><span class="nav-num">·</span><span>2.2 进程是什么</span></a>
-      <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>2.3 状态转换：这一章的命根子</span></a>
-      <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>2.4 进程控制：全靠原语</span></a>
-      <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>2.5 线程：轻量级的进程</span></a>
-      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>2.6 进程通信：三种方式</span></a>
-      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>真题精讲</span></a>
-      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>易错清单</span></a>
-      <a class="nav-link toc-link" data-target="s10" href="#s10"><span class="nav-num">·</span><span>一分钟自测</span></a>
+      <a class="nav-link toc-link" data-target="s3" href="#s3"><span class="nav-num">·</span><span>2.2 前趋图怎么变成 PV 代码</span></a>
+      <a class="nav-link toc-link" data-target="s4" href="#s4"><span class="nav-num">·</span><span>2.3 进程是什么</span></a>
+      <a class="nav-link toc-link" data-target="s5" href="#s5"><span class="nav-num">·</span><span>2.4 状态转换：这一章的命根子</span></a>
+      <a class="nav-link toc-link" data-target="s6" href="#s6"><span class="nav-num">·</span><span>2.5 进程控制：全靠原语</span></a>
+      <a class="nav-link toc-link" data-target="s7" href="#s7"><span class="nav-num">·</span><span>2.6 线程：轻量级的进程</span></a>
+      <a class="nav-link toc-link" data-target="s8" href="#s8"><span class="nav-num">·</span><span>2.7 进程通信：三种方式</span></a>
+      <a class="nav-link toc-link" data-target="s9" href="#s9"><span class="nav-num">·</span><span>真题精讲</span></a>
+      <a class="nav-link toc-link" data-target="s10" href="#s10"><span class="nav-num">·</span><span>易错清单</span></a>
+      <a class="nav-link toc-link" data-target="s11" href="#s11"><span class="nav-num">·</span><span>一分钟自测</span></a>
   </nav>
   <div class="side-foot">
     <div class="mini-progress"><div class="mini-bar"><i id="minibar"></i></div><span id="minipct">0%</span></div>
@@ -110,6 +111,11 @@
 <td>前趋图</td>
 <td>单选"用什么图描述执行关系"</td>
 <td>记住"有向无环"</td>
+</tr>
+<tr>
+<td>前趋图转 PV</td>
+<td>综合题"给出前趋图，写信号量伪代码"</td>
+<td><strong>必须会写</strong></td>
 </tr>
 <tr>
 <td>顺序 vs 并发执行</td>
@@ -187,7 +193,119 @@
 <p><span class="callout-title">一句话辨析</span></p>
 <p>"封闭性"说的是<strong>运行时独占全机资源</strong>，所以结果不受外界干扰；"可再现性"说的是<strong>给定条件，多次运行结果相同</strong>。两个词经常被互换，考试就爱在这上面设陷阱。</p>
 </div>
-<h2 id="s3">2.2 进程是什么</h2>
+<h2 id="s3">2.2 前趋图怎么变成 PV 代码</h2>
+<p>前趋图本身只考一句"有向无环"，但它真正值钱的用法是<strong>翻译成信号量</strong>——考试只要在这块出大题，一定是这个方向。套路只有一句：</p>
+<div class="callout callout-key">
+<p><span class="callout-title">一句话口诀</span></p>
+<p><strong>每条边一个信号量，初值 0；前驱末尾 V，后继开头 P。</strong></p>
+</div>
+<h3>第一步：数边</h3>
+<p>设四个程序段，前趋关系为 <strong>S1 → S2、S1 → S3、S2 → S4、S3 → S4</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>边</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1 → S2</td>
+<td>S2 必须等 S1 执行完</td>
+</tr>
+<tr>
+<td>S1 → S3</td>
+<td>S3 必须等 S1 执行完</td>
+</tr>
+<tr>
+<td>S2 → S4</td>
+<td>S4 必须等 S2 执行完</td>
+</tr>
+<tr>
+<td>S3 → S4</td>
+<td>S4 必须等 S3 执行完</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>4 条边 → 4 个信号量</strong>，记作 a、b、c、d，初值全是 0。</p>
+<h3>第二步：定 PV 的位置</h3>
+<p>规则两条：<strong>前驱的末尾 V，后继的开头 P</strong>；<strong>几条出边发几个 V，几条入边收几个 P</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>程序段</th>
+<th>入边</th>
+<th>出边</th>
+<th>该写什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>无</td>
+<td>a、b</td>
+<td><code>S1; V(a); V(b);</code></td>
+</tr>
+<tr>
+<td>S2</td>
+<td>a</td>
+<td>c</td>
+<td><code>P(a); S2; V(c);</code></td>
+</tr>
+<tr>
+<td>S3</td>
+<td>b</td>
+<td>d</td>
+<td><code>P(b); S3; V(d);</code></td>
+</tr>
+<tr>
+<td>S4</td>
+<td>c、d</td>
+<td>无</td>
+<td><code>P(c); P(d); S4;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>S4 有两个前驱，所以开头要连续两个 P——<strong>少写一个，S4 可能只等到 S2 就开跑，而 S3 还没写完它要用的数据</strong>。</p>
+<h3>第三步：写成伪代码</h3>
+<pre><code class="language-c">semaphore a = 0, b = 0, c = 0, d = 0;   // 每条边一个，初值 0
+
+P1() { S1; V(a); V(b); }        // 有两条出边，发两个 V
+P2() { P(a); S2; V(c); }
+P3() { P(b); S3; V(d); }
+P4() { P(c); P(d); S4; }        // 有两条入边，收两个 P
+</code></pre>
+<div class="callout callout-warn">
+<p><span class="callout-title">三个必错点</span></p>
+<ol>
+<li><strong>信号量初值写成 1</strong>：那就变成"抢资源"的互斥了，S2 完全可能抢在 S1 前面执行。</li>
+<li><strong>入边只写一个 P</strong>：S4 只等到了 S2，S3 的数据还没就绪就往下走。</li>
+<li><strong>几条边共用一个信号量</strong>：先后关系被合并，S4 收到任意一个 V 就放行，等于没约束。</li>
+</ol>
+</div>
+<h3>反过来：从代码还原前趋图</h3>
+<p>考试也可能倒着考——给你一段 PV 代码，让你画出前趋图。方法同样简单：<strong>每个信号量对应一条边，V 所在的程序段指向 P 所在的程序段</strong>。</p>
+<p>例如：</p>
+<pre><code class="language-c">P1() { S1; V(a); }
+P2() { P(a); S2; V(b); }
+P3() { P(a); S3; V(c); }
+P4() { P(b); P(c); S4; }
+</code></pre>
+<ul>
+<li>a 在 P1 里 V、在 P2 和 P3 里 P → <strong>S1 → S2、S1 → S3</strong>；</li>
+<li>b 在 P2 里 V、在 P4 里 P → <strong>S2 → S4</strong>；</li>
+<li>c 在 P3 里 V、在 P4 里 P → <strong>S3 → S4</strong>。</li>
+</ul>
+<p>画出来就是第一步那张图。</p>
+<div class="callout callout-tip">
+<p><span class="callout-title">和前趋图无关但常被混的两个数</span></p>
+<ul>
+<li><strong>前趋同步</strong>：信号量初值 <strong>0</strong>，管的是"先后顺序"；</li>
+<li><strong>互斥</strong>：信号量初值 <strong>1</strong>，管的是"同时只能一个进去"。</li>
+</ul>
+<p>题目问"执行顺序"就用 0，问"临界资源"就用 1。看到 0 和 1 用反，基本这一问就白写了。</p>
+</div>
+<h2 id="s4">2.3 进程是什么</h2>
 <p><strong>定义</strong>：进程是程序的一次执行过程，是系统进行<strong>资源分配和调度</strong>的基本单位。</p>
 <p><strong>四个特征</strong>：</p>
 <ol>
@@ -209,7 +327,7 @@
 <p><span class="callout-title">必背</span></p>
 <p>"操作系统是通过进程控制块感知进程存在的" → <strong>正确</strong>。PCB 一旦被撤销，进程就消亡了。</p>
 </div>
-<h2 id="s4">2.3 状态转换：这一章的命根子</h2>
+<h2 id="s5">2.4 状态转换：这一章的命根子</h2>
 <h3>三种基本状态</h3>
 <ul>
 <li><strong>就绪（Ready）</strong>：万事俱备，只差 CPU；</li>
@@ -268,7 +386,7 @@
 <li><strong>阻塞队列最多 n 个</strong>：极端情况下所有进程都在等 I/O，CPU 空转。</li>
 </ul>
 <p>真题原话："系统中有 n 个进程，则就绪队列和等待队列的最大进程数分别为 <strong>n−1, n</strong>"。</p>
-<h2 id="s5">2.4 进程控制：全靠原语</h2>
+<h2 id="s6">2.5 进程控制：全靠原语</h2>
 <p>进程控制包括创建、终止、阻塞、唤醒、挂起、激活，<strong>全部用原语实现</strong>（因为不能被中断打断）。</p>
 <p><strong>引起进程创建的四件事</strong>：</p>
 <ol>
@@ -281,7 +399,7 @@
 <p><span class="callout-title">易错</span></p>
 <p>"进程调度"<strong>不会</strong>创建进程——它只是把已有的就绪进程送上 CPU。这是真题的原题陷阱。</p>
 </div>
-<h2 id="s6">2.5 线程：轻量级的进程</h2>
+<h2 id="s7">2.6 线程：轻量级的进程</h2>
 <p><strong>为什么要有线程</strong>：进程切换要换地址空间、开销大。把"资源分配单位"（进程）和"调度执行单位"（线程）分开，切换就轻了。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -323,7 +441,7 @@
 <p><span class="callout-title">关系题</span></p>
 <p>"一个线程可以创建多个进程" → <strong>错</strong>。线程不能创建进程，只能创建线程；进程才能创建进程。</p>
 </div>
-<h2 id="s7">2.6 进程通信：三种方式</h2>
+<h2 id="s8">2.7 进程通信：三种方式</h2>
 <p>进程之间地址空间独立，<strong>不能直接访问对方的地址空间</strong>——这是所有通信方式存在的前提。</p>
 <ol>
 <li><strong>共享存储器</strong>：在内存划一块共享区，双方读写。<strong>速度最快</strong>（少一次拷贝），但要自己解决同步。</li>
@@ -336,7 +454,7 @@
 "进程之间的数据交换<strong>不能</strong>通过访问进程地址空间实现"——因为地址空间是隔离的。</p>
 </div>
 <hr>
-<h2 id="s8">真题精讲</h2>
+<h2 id="s9">真题精讲</h2>
 <div class="exam">
 <div class="exam-head"><span class="exam-badge">真题</span><span class="exam-title">2024 级 · 单选</span></div>
 <div class="exam-body">
@@ -367,7 +485,7 @@ A. 打印机完成了一次打印操作　B. 某进程成功执行加锁操作�
 <strong>思路</strong>：阻塞态的本质是"<strong>条件不满足，给 CPU 也没用</strong>"。阻塞进程必须先被唤醒、转入就绪态，再排队等调度，才能执行。所以"阻塞 + CPU = 立即执行"是不成立的。</p>
 </div>
 </div>
-<h2 id="s9">易错清单</h2>
+<h2 id="s10">易错清单</h2>
 <div class="callout callout-warn">
 <p><span class="callout-title">八条高频坑</span></p>
 <ol>
@@ -381,7 +499,7 @@ A. 打印机完成了一次打印操作　B. 某进程成功执行加锁操作�
 <li>认为管道靠"共享内存"实现 → 靠<strong>共享文件</strong>。</li>
 </ol>
 </div>
-<h2 id="s10">一分钟自测</h2>
+<h2 id="s11">一分钟自测</h2>
 <div class="callout callout-details">
 <p><span class="callout-title">自测 1：为什么"阻塞 → 就绪"不一定引起调度？</span></p>
 <p>因为调度器只在"CPU 空闲"或"有更高优先级进程出现"时才需要重新决策。阻塞进程被唤醒后只是进了就绪队列，当前进程该跑还跑，不一定要换人。只有当新就绪的进程优先级更高（抢占式）时才触发切换。</p>
