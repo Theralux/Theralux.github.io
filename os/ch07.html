@@ -248,7 +248,8 @@
 </div>
 <div class="callout callout-tip">
 <p><span class="callout-title">什么时候双缓冲没用</span></p>
-<p>如果 <strong>T 远大于 C + M</strong>（设备极慢），双缓冲也只能干等设备，两者耗时都等于 T，此时<strong>双缓冲没有收益</strong>。所以判断"要不要双缓冲"，先比 <code>C + M</code> 和 <code>T</code>。</p>
+<p>把两个式子一减就清楚了：<strong>当 C ≥ T（CPU 比设备慢）时</strong>，单缓冲 = C + M，双缓冲 = max(C + M, T) = <strong>C + M</strong>，两者<strong>完全相同</strong>，双缓冲白花钱。</p>
+<p>反过来，设备越慢（T 越大）、CPU 越快，双缓冲省得越多，最多省下 M。所以判断"要不要双缓冲"，比的是 <strong>C 和 T</strong>，不是 C + M 和 T。</p>
 </div>
 <h3>例题</h3>
 <p>设备输入一块的时间 <strong>T = 200 μs</strong>，缓冲区送到用户区 <strong>M = 100 μs</strong>，CPU 处理 <strong>C = 150 μs</strong>。求单缓冲和双缓冲下处理一块的平均时间。</p>
