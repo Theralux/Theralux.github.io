@@ -22,6 +22,7 @@
 │  ├─ index.html               # 课程总览与考点地图
 │  ├─ ch01.html … ch09.html    # 九章讲义（构建产物）
 │  ├─ subei.html               # 考前速背（九专题 + 8 套答题模板）
+│  ├─ os-review-ch05-09.pdf    # 第 5–9 章详细讲解（A4 打印版，36 页）
 │  ├─ bank.html                # 选择题库（108 题，即时判分）
 │  ├─ dati.html                # 大题精练（20 题，折叠解析）
 │  ├─ exam.html                # 2025–2026 A 卷真题（电子版 + 逐题解析）
@@ -56,6 +57,16 @@
 python -m http.server 8000
 # 浏览器打开 http://127.0.0.1:8000
 ```
+
+## 重新生成 PDF
+
+第 5–9 章那本 PDF 由一个脚本一次生成（封面 → 目录 → 正文 → 页码 → 书签）：
+
+```bash
+python tools/make_pdf59.py
+```
+
+它内部会调用 `tools/build_pdf59.py` 拼页面，再用 Edge 无头模式打印成 A4，最后用 PyMuPDF 补页码和 PDF 书签。
 
 ## 重新生成操作系统讲义
 
