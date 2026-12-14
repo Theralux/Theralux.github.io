@@ -1,7 +1,7 @@
 <section class="hero" style="padding-bottom:24px;margin-bottom:22px">
   <span class="kicker">Last-minute · 考前速背</span>
   <h1>考前知识点速背</h1>
-  <p>完全按《期末复习纲要》的九个专题编排，一条不多、一条不少。每个专题只留"考场上必须想起来的那句话"，后面附六套综合题的答题骨架。考前 30 分钟看这一页。</p>
+  <p>完全按《期末复习纲要》的九个专题编排，一条不多、一条不少。每个专题只留"考场上必须想起来的那句话"，后面附八套综合题答题模板，每套配一道原题例题。考前 30 分钟看这一页。</p>
   <div class="hero-actions">
     <a class="btn btn-primary" href="#t1">从专题一开始</a>
     <a class="btn btn-secondary" href="#tpl">直接看答题模板</a>
